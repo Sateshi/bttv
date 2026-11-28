@@ -30,7 +30,9 @@ TMP_DIR=app/build/.bttv_tmp
 CONSUMER_APK=consumer/build/outputs/apk/release/consumer-release-unsigned.apk
 DEX_FILE="$TMP_DIR/classes.dex"
 
-FINAL_TARGET="../$TARGETDIR/smali_classes9"
+# the mod goes into the last smali dir (created empty by ./disassemble)
+MOD_DEX=$(cd "../$TARGETDIR" && ls -d smali_classes* | sed 's/smali_classes//' | sort -n | tail -1)
+FINAL_TARGET="../$TARGETDIR/smali_classes$MOD_DEX"
 RES_DIR="app/src/main/res"
 RES_TARGET="../$TARGETDIR/res"
 LIB_DIR="$TMP_DIR/lib"
@@ -45,6 +47,10 @@ $JAVA_PATH -jar $BAKSMALI_PATH d -o "$TMP_DIR" "$DEX_FILE"
 # replace BTTVDefaultConstructorMarker with DefaultConstructorMarker
 find "$TMP_DIR/bttv" -type f -exec sed -i -e 's/BTTVDefaultConstructorMarker/DefaultConstructorMarker/g' {} \;
 
+# rename references to the readable stubs (mod/twitch) to the obfuscated
+# names of the target Twitch version (mod/twitch/obfuscation.map)
+python3 tools/remap.py twitch/obfuscation.map "$TMP_DIR/bttv" || exit 1
+
 # remove dir if already exists
 mkdir -p "$FINAL_TARGET/bttv"
 rm -rf "$FINAL_TARGET/bttv"
@@ -52,9 +58,13 @@ rm -rf "$FINAL_TARGET/com"
 
 # move to target
 mv "$TMP_DIR/bttv" "$FINAL_TARGET/."
-mv "$TMP_DIR/com" "$FINAL_TARGET/."
+# libraries the mod bundles under their real names. Not Glide: Twitch ships its
+# own (obfuscated) Glide in com/bumptech/glide and the mod must use that one.
+mkdir -p "$FINAL_TARGET/com/google/android"
+mv "$TMP_DIR/com/caverock" "$FINAL_TARGET/com/."
+mv "$TMP_DIR/com/google/android/material" "$FINAL_TARGET/com/google/android/."
 
-rsync -ar --ignore-existing "$TMP_DIR/androidx/" "../$TARGETDIR/smali_classes9/androidx/"
+rsync -ar --ignore-existing "$TMP_DIR/androidx/" "$FINAL_TARGET/androidx/"
 
 # copy res
 ls "$RES_DIR" -1 | grep -v values | xargs -i cp -R "$RES_DIR/{}" "$RES_TARGET"

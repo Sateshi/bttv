@@ -1,0 +1,4 @@
+# Paths moved to an extra dex before apktool builds the app (see ./build).
+# smali_classes5 of Twitch 32.2.0 is at the 64K references limit: the BTTV
+# hooks (u46, uz0, ht6, pio...) push it over ("Unsigned short value out of range").
+smali_classes5/tv

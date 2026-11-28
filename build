@@ -21,14 +21,36 @@ VERSION=$(jq -r ".version" bttv.manifest.json)
 VERSIONCODE=$(jq -r ".versionCode" bttv.manifest.json)
 sed -i "s/android:versionCode=\".*\"/android:versionCode=\"${VERSIONCODE}\"/" $1/AndroidManifest.xml
 sed -i "s/android:versionName=\".*\"/android:versionName=\"${VERSION}\"/" $1/AndroidManifest.xml
+# apktool 3 also injects the versions of apktool.yml
+sed -i -E "s/^(  versionCode: ).*/\1$((10#${VERSIONCODE}))/; s/^(  versionName: ).*/\1${VERSION}/" $1/apktool.yml
 sed -i "s/android:text=\"BTTV .*\"/android:text=\"BTTV ${VERSION}\"/" $1/res/layout/settings_logout_footer.xml
+
+# A dex file holds at most 65536 method/field/type references. Twitch fills
+# some of its dex files almost completely, so the references added by the
+# patches can overflow them: move the paths listed in patches/dex-overflow.txt
+# (relative to the decoded app) into one extra smali_classesN.
+if [ -f patches/dex-overflow.txt ]; then
+  N=$(cd $1 && ls -d smali_classes* | sed 's/smali_classes//' | sort -n | tail -1)
+  OVERFLOW=$1/smali_classes$((N + 1))
+  grep -v '^\s*#' patches/dex-overflow.txt | while read -r P; do
+    [ -z "$P" ] && continue
+    REL=${P#*/}
+    echo "dex overflow: $P -> $OVERFLOW/$REL"
+    mkdir -p "$(dirname "$OVERFLOW/$REL")"
+    mv "$1/$P" "$OVERFLOW/$REL" || exit 1
+  done || exit 1
+fi
 
 cd $1
 
 APK_PATH=./dist/twitch.apk
 
-# Build using APKTool
-$JAVA_PATH -Xmx6g -jar $APKTOOL_PATH b . --use-aapt2 &&
+# Build using APKTool (aapt2 is the only/default backend since apktool 3)
+case "$($JAVA_PATH -jar $APKTOOL_PATH --version)" in
+  2.*) APKTOOL_BUILD_FLAGS="--use-aapt2" ;;
+  *)   APKTOOL_BUILD_FLAGS="" ;;
+esac
+$JAVA_PATH -Xmx6g -jar $APKTOOL_PATH b . $APKTOOL_BUILD_FLAGS &&
 
 # Sign with keystore if available, else use debug KS
 if [ -z "$KS" ]; then

@@ -4,7 +4,7 @@
 # usage: porting/tools/docker-build.sh <twitch.zip|twitch.apk> [out-dir]
 #
 # env:
-#   IMAGE      builder image tag            (default: bttv-builder:baseline)
+#   IMAGE      builder image tag            (default: bttv-builder:32.2.0)
 #   KEYS_DIR   dir with bttv.jks + keystore.env (KS=/keys/bttv.jks, KSPASS=...)
 #              (default: ../keys next to the repo; debug-signed if missing)
 #   CACHE_TAG  suffix of the docker volume that caches the disassembled apk
@@ -21,7 +21,7 @@ INPUT=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 OUT=${2:-"$REPO/../work/out"}
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
-IMAGE=${IMAGE:-bttv-builder:baseline}
+IMAGE=${IMAGE:-bttv-builder:32.2.0}
 KEYS_DIR=${KEYS_DIR:-"$REPO/../keys"}
 CACHE_TAG=${CACHE_TAG:-$(basename "$INPUT" | sha256sum | cut -c1-12)}
 

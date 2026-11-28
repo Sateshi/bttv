@@ -1,8 +1,8 @@
 # bttv-android builder
 #
-# Toolchain refreshed in 2026 (debian:buster is EOL), with the tool versions the
-# 19.0.1 patches were generated against kept pinned:
-#   - apktool 2.9.3: the smali it produces must match what the patches expect
+# Toolchain refreshed in 2026 (debian:buster is EOL). Port target: Twitch 32.2.0.
+#   - apktool 3.0.3: the smali it produces must match what the patches expect
+#     (32.2.0 needs it: compileSdk 36+ resources)
 #   - JDK 11: required by Gradle 7.2 / Android Gradle Plugin 4.1.3 (mod/)
 #   - build-tools 30.0.3 + android-30: what mod/*/build.gradle asks for (still ships dx)
 #   - baksmali 2.4.0, build-companion 5.2.0
@@ -11,7 +11,7 @@
 FROM eclipse-temurin:11-jdk-jammy
 
 RUN apt-get update && \
-    apt-get install --yes --no-install-recommends git wget curl unzip zip rsync jq ca-certificates && \
+    apt-get install --yes --no-install-recommends git wget curl unzip zip rsync jq python3 ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt
@@ -33,7 +33,8 @@ RUN wget -q https://dl.google.com/android/repository/commandlinetools-linux-${CM
 #
 # Jar tools
 #
-ARG APKTOOL_VERSION=2.9.3
+ARG APKTOOL_VERSION=3.0.3
+ARG APKTOOL_SHA256=dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423
 ARG UBER_APK_SIGNER_VERSION=1.3.0
 ARG BAKSMALI_VERSION=2.4.0
 ARG BUILD_COMPANION_VERSION=5.2.0

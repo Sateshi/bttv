@@ -12,8 +12,9 @@ dist
 lib
 assets/bttv_contributors.json
 smali*/androidx
-smali_classes9/bttv
-smali_classes9/com
+smali*/bttv
+smali*/com/caverock
+smali*/com/google/android/material
 EOF
     find ../../mod/app/src/main/res -type f | sed "s/..\/..\/mod\/app\/src\/main\///" >> .gitignore &&
     echo "" >> .gitignore
@@ -141,9 +142,11 @@ sed -i '/android:name="com.android.stamp.type"/d' .tmp/base/AndroidManifest.xml
 sed -i "s/apkFileName: tv.twitch.android.app.apk/apkFileName: twitch.apk/" .tmp/base/apktool.yml
 sed -i "s/apkFileName: base.apk/apkFileName: twitch.apk/" .tmp/base/apktool.yml
 
-# fix full dex-files
-mkdir .tmp/base/smali_classes9
-# mv .tmp/base/smali_classes8/androidx .tmp/base/smali_classes9/.
+# empty dex for the mod: the first free smali_classesN (ART stops loading
+# classesN.dex at the first gap, so it has to be the next number)
+N=$(ls -d .tmp/base/smali_classes* 2>/dev/null | sed 's/.*smali_classes//' | sort -n | tail -1)
+mkdir .tmp/base/smali_classes$(( ${N:-1} + 1 ))
+touch .tmp/base/smali_classes$(( ${N:-1} + 1 ))/.keep
 
 #
 # Create reference for diffs
