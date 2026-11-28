@@ -18,8 +18,8 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | Étape | État | Note |
 |---|---|---|
 | 0. Fork + prise en main | fait | fork https://github.com/Sateshi/bttv, branche `port/32.2.0` poussée. |
-| 1. Baseline 19.0.1 | build OK, démarre sur OnePlus Pad (Android 15) ; **emotes dans le chat à confirmer** | bundle apkmirror 19.0.1 (8 APK vérifiés signés Twitch). 82/82 patches appliqués. APK : `D:\bttv\work\baseline\dist\twitch.apk` (package `tv.twitch.bttvandroid.app`, 0.43.2-beta, versionCode 1208000338, signé avec la clé stable, SHA-256 cert `f5998368…faf741`). |
-| 2. Version cible | choisie : 32.2.0 | bundle déjà présent. |
+| 1. Baseline 19.0.1 | **fait** (2026-11-28) : testé sur OnePlus Pad (Android 15), connexion OK, emotes BTTV/FFZ/7TV OK dans le chat | bundle apkmirror 19.0.1 (8 APK vérifiés signés Twitch). 82/82 patches appliqués. APK : `D:\bttv\work\baseline\dist\twitch.apk` (package `tv.twitch.bttvandroid.app`, 0.43.2-beta, versionCode 1208000338, signé avec la clé stable, SHA-256 cert `f5998368…faf741`). |
+| 2. Version cible | **fait** : 32.2.0 (versionCode 3202006, minSdk 32, targetSdk 36) | 19.0.1 et 32.2.0 décompilées avec apktool 3.0.3 (sha256 = release officielle) dans `D:\bttv\work\decompiled\{19.0.1,32.2.0}` via `porting/tools/decompile.sh`. 8/8 et 11/11 APK vérifiés signés Twitch. |
 | 3. Cartographie | à faire | |
 | 4. Port par feature | à faire | |
 | 5. Ajustements fork | à faire | |
@@ -63,6 +63,25 @@ Debug sur la tablette : adb installé (`winget Google.PlatformTools`), débogage
 
 Le package du mod est `tv.twitch.bttvandroid.app` : il s'installe à côté de l'app Twitch officielle. Si une ancienne release upstream de bttv est installée, elle est signée avec une autre clé → la désinstaller d'abord.
 
+## Constats de l'étape 2 (19.0.1 → 32.2.0)
+
+Mesuré avec `python -I porting/tools/survey.py <old> <new>` :
+
+| | 19.0.1 | 32.2.0 |
+|---|---|---|
+| classes smali | 89 072 | 59 937 |
+| sous `tv/twitch/` | 48 702 | 3 545 |
+| package par défaut (`a.smali`, `rop.smali`…) | 0 | **45 417** |
+| fichiers smali patchés au même chemin | 68 | **9** |
+| stubs `mod/twitch` au même nom | 105 | **17** |
+
+- **Obfuscation bien plus forte** : R8 repackage presque tout dans le package par défaut, et `.source` vaut partout `r8-map-id-…` (plus de noms de fichiers source). Indices restants : chaînes littérales, **ID de ressources** (`public.xml` → `const` dans le smali), signatures/types de classes non obfusquées (Android, androidx, Kotlin, RxJava, Glide…), hiérarchie, les 3 545 classes `tv/twitch` encore lisibles.
+- Gardés tels quels : `TwitchApplication`, `ChatUser`, `EmoteUrlUtil`, `GeneratedAppGlideModuleImpl`, les classes Amazon identity, et les classes MVP de base (`BaseViewDelegate`, `RxViewDelegate`, `EventDispatcher`…).
+- **Le chat est toujours natif** : `chat_message_item` → `smali_classes5/rop`, `chat_view_delegate` → `jvb`, `emote_picker` → `gx`, `stream_settings_fragment` → `fqo`, `chat_settings_bottom_sheet` → `eo6`.
+- `community_points_button_view` (layout ciblé par l'auto-claim) n'est plus référencé par aucun code → le bouton des points a probablement été réécrit (Compose ou autre) : **risque sur l'auto-claim**.
+- **Une partie de l'app est en React Native** (bundle Hermes `assets/index.android.bundle`, 31 Mo, bytecode non patchable simplement) : Shouts, Stories, profil de chaîne, discovery feed, recaps, liste des vidéos, mod view. Ce n'est pas le chat.
+- Pour la 32.2.0, la toolchain du pipeline passera à apktool 3.0.3 (compileSdk 37) ; les patches seront de toute façon réécrits sur la nouvelle base.
+
 ## Constats de l'étape 0
 
 - Branche par défaut upstream : `master` (pas `main`).
@@ -75,5 +94,6 @@ Le package du mod est `tv.twitch.bttvandroid.app` : il s'installe à côté de l
 
 ## Prochaine action
 
-1. Utilisateur : installer `D:\bttv\work\baseline\dist\twitch.apk` sur la tablette et confirmer que ça marche (emotes BTTV dans le chat, menu BTTV dans les settings).
-2. Étape 2 : décompiler 19.0.1 et 32.2.0 avec la même version d'apktool dans `D:\bttv\work\{old,new}` (hors repo).
+Étape 3 — cartographie, en commençant par le socle (manifest, init, settings, menu) puis les emotes :
+1. écrire `porting/tools/` pour retrouver une classe par ses chaînes, ses ID de ressources et ses références de types ;
+2. remplir `porting/MAPPING.md` (ancien → nouveau, confiance, indice).
