@@ -182,3 +182,13 @@ OkHttp, RxJava (`io.reactivex.Single`…), Glide, appcompat, `androidx.core.util
 - `RecyclerView$ViewHolder` = `androidx/recyclerview/widget/i` (`itemView` = champ `a`), `AbstractTwitchRecyclerViewHolder` = `t4` (`u` = item, `u(orw)` = bind).
 - `RecyclerAdapterItemLocator` = interface `prw` (`b(I)Lorw;` = `getItemAtPosition`), `RecyclerAdapterItem` = interface `orw`.
 - Holder des messages du chat live : `r86` (sous-classe `m3d`) ← `t4`, layout `chat_message_item` (racine `chat_message_container`, TextView `chat_message_item`), config `rop` (`RegularMessageItemLayoutConfig`).
+
+## Carte d'emote (32.2.0)
+
+- `EmoteCardPresenter` = `tv/twitch/android/shared/chat/emotecard/b` ; `B2(emoteId, EmoteCardTrackingMetadata, ChatModeMetadata)` lance la requête GQL (`vkf` = EmoteApi, mappeur `ukf` cas 1 → `kx7`) ; la réponse arrive dans `qw8(0x1c, presenter, tracking, mode).invoke(EmoteCardModelResponse)`. `D2(xue)` construit l'en-tête (`elf`) avec la description.
+- `EmoteCardModel` = `xue` (`A()` = emoteId, `B()` = emoteToken), `GenericEmoteCardModel` = `hlf` (emoteId, token, `tof` assetType, `onf` type), `ChannelEmoteCardModel` = `glf`.
+- `EmoteCardModelResponse` = `mlf`, `Success` = `llf`, erreur = `klf`.
+- `EmoteCardType` = `fwe` ; `GenericEmoteCardType` = `onf` : `knf` Global (`global_emote_desc`), `jnf` ChannelPoints, `nnf` Turbo, `llf` LimitedTime, `mnf` Prime. Singletons : champ statique `a`.
+- `StringResource` : `tv/twitch/android/core/strings/e` (Companion), `c(String)` = depuis un texte, `d(int, Object[])` = depuis une ressource.
+- Clic : span `t76` (`ClickableSpan`, cas 1 → `EmoteClickEvent` `y06`) posé par `u76.d` (contenu d'emote `gpp`, `a` = id, `b` = texte) ; `o450` → `OpenEmoteCard` `pp70` ; `xl70`/`kq5`/`n96` ouvrent `k6r` (EmoteCardDialog).
+- MovementMethod du chat : `pdo` (GestureDetector + `LinkMovementMethod`) posé par `r86`.

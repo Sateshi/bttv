@@ -81,3 +81,13 @@ Ltv/twitch/android/shared/chat/pub/messages/ui/ChatMessageInterface; -> Lc66;
 Ltv/twitch/android/core/adapters/RecyclerAdapterItem; -> Lorw;
 Ltv/twitch/android/core/adapters/RecyclerAdapterItemLocator; -> Lprw;
     getItemAtPosition(I)Ltv/twitch/android/core/adapters/RecyclerAdapterItem; -> b
+
+# --- emote card ---
+Ltv/twitch/android/models/emotes/EmoteCardModel; -> Lxue;
+Ltv/twitch/android/models/emotes/EmoteCardModel$GenericEmoteCardModel; -> Lhlf;
+Ltv/twitch/android/models/emotes/EmoteCardModelResponse; -> Lmlf;
+Ltv/twitch/android/models/emotes/EmoteCardModelResponse$Success; -> Lllf;
+Ltv/twitch/android/models/emotes/EmoteCardType; -> Lfwe;
+Ltv/twitch/android/models/emotes/EmoteCardType$GenericEmoteCardType; -> Lonf;
+Ltv/twitch/android/models/emotes/EmoteCardType$GenericEmoteCardType$Global; -> Lknf;
+    INSTANCE:Ltv/twitch/android/models/emotes/EmoteCardType$GenericEmoteCardType$Global; -> a
