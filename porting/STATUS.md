@@ -20,7 +20,7 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | 0. Fork + prise en main | fait | fork https://github.com/Sateshi/bttv, branche `port/32.2.0` poussée. |
 | 1. Baseline 19.0.1 | **fait** (2026-11-28) : testé sur OnePlus Pad (Android 15), connexion OK, emotes BTTV/FFZ/7TV OK dans le chat | bundle apkmirror 19.0.1 (8 APK vérifiés signés Twitch). 82/82 patches appliqués. APK : `D:\bttv\work\baseline\dist\twitch.apk` (package `tv.twitch.bttvandroid.app`, 0.43.2-beta, versionCode 1208000338, signé avec la clé stable, SHA-256 cert `f5998368…faf741`). |
 | 2. Version cible | **fait** : 32.2.0 (versionCode 3202006, minSdk 32, targetSdk 36) | 19.0.1 et 32.2.0 décompilées avec apktool 3.0.3 (sha256 = release officielle) dans `D:\bttv\work\decompiled\{19.0.1,32.2.0}` via `porting/tools/decompile.sh`. 8/8 et 11/11 APK vérifiés signés Twitch. |
-| 3. Cartographie | à faire | |
+| 3. Cartographie | **en cours** : socle + settings faits (sauf cookie consent, badges, bottom sheet du chat), emotes commencées | outils `smali_index.py` + `match.py` (propagation par ancres via `mapping.tsv`), détails dans `MAPPING.md` |
 | 4. Port par feature | à faire | |
 | 5. Ajustements fork | à faire | |
 
@@ -94,6 +94,10 @@ Mesuré avec `python -I porting/tools/survey.py <old> <new>` :
 
 ## Prochaine action
 
-Étape 3 — cartographie, en commençant par le socle (manifest, init, settings, menu) puis les emotes :
-1. écrire `porting/tools/` pour retrouver une classe par ses chaînes, ses ID de ressources et ses références de types ;
-2. remplir `porting/MAPPING.md` (ancien → nouveau, confiance, indice).
+Reprendre l'étape 3 (cartographie), priorité **emotes** :
+1. régénérer les index si `work/index/*.pkl` manque (commandes en tête de `MAPPING.md`) ;
+2. patches `emotes/` : `ChatMessageFactory`, `ChatMessageSpanFactory`, `ChatMessageDelegate`, `EmoteApiImpl`, `AnimatedEmotesUrlUtil`, `GlideChatImageTarget`, `ChommentMessageFactory`…, en partant des ancres déjà confirmées (`u46`, `rop`, `jvb`, `EmoteUrlUtil`) ;
+3. patches `glide/` (Glide est en partie obfusqué : `Registry` → `f1x` ?) ;
+4. ajouter chaque correspondance confirmée à `mapping.tsv` (elle sert d'ancre pour la suite) et à `MAPPING.md`.
+
+Restes du socle : cookie consent, `ChatBadgeProvider`, `ChatSettingsViewDelegate` (bottom sheet : `eo6` ?).
