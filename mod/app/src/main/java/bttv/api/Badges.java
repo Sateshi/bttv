@@ -62,6 +62,26 @@ public class Badges {
         }
     }
 
+    /**
+     * Twitch 32.2.0, live chat: called from the ChatMessageInfo (u46) constructor
+     * through Tokenizer.retokenizeChatMessageInfo. Replaces info.badges (u46.f,
+     * List of ChatMessageBadge c36) with a copy holding the user's badges.
+     */
+    public static void addToChatMessageInfo(ChatMessageInfo info) {
+        try {
+            if (info == null || info.userInfo == null || info.badges == null) {
+                return;
+            }
+            List<MessageBadge> copy = new java.util.ArrayList<>(info.badges);
+            bttv.Badges.appendToBadges(info.userInfo.userId, copy);
+            if (copy.size() != info.badges.size()) {
+                info.badges = copy;
+            }
+        } catch (Throwable t) {
+            Log.e(TAG, "addToChatMessageInfo: ", t);
+        }
+    }
+
     /** @noinspection unused (Twitch 32.2.0, hm5.b = ChatBadgeProvider.getChatBadgeImageUrl) */
     public static String getUrl(String badgeName, String badgeVersion) {
         return getUrl(-1, badgeName, badgeVersion);

@@ -1,12 +1,14 @@
 /**
- * This file is a stub, so javac does not throw errors,
- * it is not used in the actual patch.
+ * Stub. Twitch 32.2.0: ChatMessageBadge(name, version), obfuscated (see obfuscation.map).
  */
 package tv.twitch.android.models.chat;
 
 public class MessageBadge {
-    public MessageBadge(String name, String version) {}
-    public final java.lang.String component1() {
-        return null;
+    public final String name;
+    public final String version;
+
+    public MessageBadge(String name, String version) {
+        this.name = name;
+        this.version = version;
     }
 }

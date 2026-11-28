@@ -28,15 +28,17 @@ public class Badges {
     * Appends our badges to the list of badges if the user has any
     */
     public static void appendToBadges(ChatMessageInfo chatMessageInfo, List<MessageBadge> originalBadges) {
-        appendToBadges(String.valueOf(chatMessageInfo.getUserInfo().getUserId()), originalBadges);
+        appendToBadges(chatMessageInfo.userInfo == null ? null : chatMessageInfo.userInfo.userId, originalBadges);
     }
 
     public static void appendToBadges(String userId, List<MessageBadge> originalBadges) {
 
+        if (userId == null) {
+            return;
+        }
         List<BTTVBadge> ourBadges = userToBadgesMap.get(userId);
 
         if (ourBadges == null) {
-            Log.d(TAG, "appendToBadges(" + userId + "): ourBadges: null");
             return;
         }
 
@@ -48,7 +50,10 @@ public class Badges {
         // Add new MessageBadges to list
         for (int i = 0; i < ourBadges.size(); i++) {
             BTTVBadge badge = ourBadges.get(i);
-            originalBadges.add(new MessageBadge(userId + "-" + i, BADGE_VERSION));
+            String name = userId + "-" + i;
+            if (!containsBadge(originalBadges, name)) { // the message may go through two hooks
+                originalBadges.add(new MessageBadge(name, BADGE_VERSION));
+            }
             if (badge.removes != null) {
                 keysToRemove.add(badge.removes);
             }
@@ -58,7 +63,7 @@ public class Badges {
         for (String key : keysToRemove) {
             MessageBadge target = null;
             for (MessageBadge badge : originalBadges) {
-                if (badge.component1().equalsIgnoreCase(key)) {
+                if (badge.name != null && badge.name.equalsIgnoreCase(key)) {
                     target = badge;
                     break;
                 }
@@ -67,6 +72,15 @@ public class Badges {
                 originalBadges.remove(target);
             }
         }
+    }
+
+    private static boolean containsBadge(List<MessageBadge> badges, String name) {
+        for (MessageBadge badge : badges) {
+            if (name.equals(badge.name)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static String getUrl(int _channelId, String badgeName, String badgeVersion) {

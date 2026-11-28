@@ -12,6 +12,13 @@
 Ltv/twitch/chat/library/model/ChatMessageInfo; -> Lu46;
     tokens:Ljava/util/List; -> e
     messageType:Ljava/lang/String; -> g
+    userInfo:Ltv/twitch/chat/library/model/ChatUserInfo; -> a
+    badges:Ljava/util/List; -> f
+Ltv/twitch/chat/library/model/ChatUserInfo; -> Lvr6;
+    userId:Ljava/lang/String; -> e
+Ltv/twitch/android/models/chat/MessageBadge; -> Lc36;
+    name:Ljava/lang/String; -> a
+    version:Ljava/lang/String; -> b
 
 Ltv/twitch/chat/library/model/MessageToken; -> Ldpp;
 Ltv/twitch/chat/library/model/MessageToken$TextToken; -> Lbpp;

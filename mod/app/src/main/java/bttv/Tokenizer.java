@@ -212,6 +212,7 @@ public class Tokenizer {
         } catch (Throwable t) {
             Log.e("LBTTV", "retokenizeChatMessageInfo failed", t);
         }
+        bttv.api.Badges.addToChatMessageInfo(info);
     }
 
     /**

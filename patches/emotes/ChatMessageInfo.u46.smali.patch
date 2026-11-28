@@ -8,7 +8,8 @@ diff --git a/smali_classes5/u46.smali b/smali_classes5/u46.smali
 -.field public final e:Ljava/util/List;
 +.field public e:Ljava/util/List; # BTTV: not final, Tokenizer replaces the tokens
  
- .field public final f:Ljava/util/List;
+-.field public final f:Ljava/util/List;
++.field public f:Ljava/util/List; # BTTV: not final, Badges adds BTTV/FFZ badges
  
 -.field public final g:Ljava/lang/String;
 +.field public g:Ljava/lang/String; # BTTV: not final, messageType for highlights/blocklist
