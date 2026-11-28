@@ -7,6 +7,9 @@ import android.view.View.OnClickListener;
 import bttv.settings.Settings;
 
 public class ChannelPoints {
+    /** the button is bound more than once per state change, claim only once */
+    private static long lastClaimAt = 0;
+
     public static void autoRedeem(OnClickListener onClickListener) {
         if (ResUtil.getBooleanFromSettings(Settings.AutoRedeemChannelPointsEnabled)) {
             onClickListener.onClick(null);
@@ -28,7 +31,12 @@ public class ChannelPoints {
             }
             button.post(() -> {
                 try {
+                    long now = android.os.SystemClock.elapsedRealtime();
+                    if (now - lastClaimAt < 3000) {
+                        return;
+                    }
                     if (button.isEnabled() && button.isAttachedToWindow()) {
+                        lastClaimAt = now;
                         Log.i("LBTTVChannelPoints", "claiming channel points bonus");
                         onClickListener.onClick(button);
                     }
