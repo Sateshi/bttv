@@ -126,7 +126,8 @@ Mesuré avec `python -I porting/tools/survey.py <old> <new>` :
 
 ## Prochaine action
 
-1. Testé sur la tablette le 2026-11-28 : emotes du chat live OK (7TV, emotes larges), menu BTTV + écran BTTV OK, picker OK. Reste à tester : autocomplétion, auto-claim, badges, messages supprimés, VOD. APK `D:/bttv/work/port322/twitch.apk` (installé, 0.50.0-beta) : emotes BTTV/FFZ/7TV dans le chat d'un stream, emotes larges/animées, entrée « BTTV » dans Paramètres et son écran, picker et autocomplétion (`:` + début d'emote), auto-claim des points, badges BTTV, messages supprimés (option à activer). Logs : `adb logcat | grep LBTTV`.
-2. Corriger ce qui ne marche pas (les hooks sont tous dans `patches/`, voir `MAPPING.md`).
-3. Features restantes, dans l'ordre : split chat, emotes en VOD (chomments), carte d'emote, bottom sheet des settings du chat, sleep timer, anon chat, puis le reste (`porting/legacy-patches/19.0.1/`).
-4. Étape 5 : réactiver l'updater sur `Sateshi/bttv` (UpdaterActivity utilise encore OkHttp → HttpURLConnection), activer Actions sur le fork et créer les secrets.
+État au 2026-11-28 (pause demandée) : APK 0.50.0-beta installé sur la tablette (`D:/bttv/work/port322/twitch.apk`). Vérifiés sur l'appareil : emotes du chat live (7TV, larges, animées en GIF), entrée « BTTV » + écran BTTV, picker (sets globaux).
+
+1. Tester : sets de chaîne dans le picker (chaîne avec emotes BTTV/7TV, ex. TraYtoNlol), autocomplétion (`:` + début d'emote), auto-claim des points, badges BTTV/FFZ, messages supprimés (option à activer), emotes en VOD. Logs : `adb logcat -G 16M` puis `adb logcat | grep LBTTV` (le buffer par défaut est saturé par OxygenOS). Ne pas accepter les « Règles du chat » d'une chaîne à la place de l'utilisateur.
+2. Features restantes : split chat (holder des messages : `r86`/`m3d`, bind à trouver), carte d'emote, bottom sheet des settings du chat, sleep timer, anon chat, décodeur webp/svg du mod (`glide/`), puis le reste (`porting/legacy-patches/19.0.1/`).
+3. Étape 5 : réactiver l'updater sur `Sateshi/bttv` (UpdaterActivity utilise encore OkHttp → HttpURLConnection), activer Actions sur le fork et créer les secrets.
