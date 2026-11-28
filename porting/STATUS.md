@@ -18,7 +18,7 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | Étape | État | Note |
 |---|---|---|
 | 0. Fork + prise en main | fait | fork https://github.com/Sateshi/bttv, branche `port/32.2.0` poussée. |
-| 1. Baseline 19.0.1 | build OK, **test sur tablette à faire** | bundle apkmirror 19.0.1 (8 APK vérifiés signés Twitch). 82/82 patches appliqués. APK : `D:\bttv\work\baseline\dist\twitch.apk` (package `tv.twitch.bttvandroid.app`, 0.43.2-beta, versionCode 1208000338, signé avec la clé stable, SHA-256 cert `f5998368…faf741`). |
+| 1. Baseline 19.0.1 | build OK, démarre sur OnePlus Pad (Android 15) ; **emotes dans le chat à confirmer** | bundle apkmirror 19.0.1 (8 APK vérifiés signés Twitch). 82/82 patches appliqués. APK : `D:\bttv\work\baseline\dist\twitch.apk` (package `tv.twitch.bttvandroid.app`, 0.43.2-beta, versionCode 1208000338, signé avec la clé stable, SHA-256 cert `f5998368…faf741`). |
 | 2. Version cible | choisie : 32.2.0 | bundle déjà présent. |
 | 3. Cartographie | à faire | |
 | 4. Port par feature | à faire | |
@@ -45,14 +45,19 @@ porting/tools/docker-build.sh ../tv.twitch.android.app_19.0.1-…zip ../work/bas
 | build-tools | 30.0.0 (+30.0.3 auto) | 30.0.3 + android-30 préinstallés | ce que demande `mod/*/build.gradle` |
 | apktool | 2.9.3 | 2.9.3 | le smali produit doit correspondre aux patches |
 | uber-apk-signer | 1.2.1 | 1.3.0 | même CLI, apksigner plus récent |
+| APKEditor | — | 1.4.9 | fusion des splits avant décodage |
 | baksmali | 2.4.0 | 2.4.0 | |
 | build-companion | 5.2.0 | 5.2.0 | |
 
 Téléchargements des jars via curl (Bitbucket refuse wget).
 
 Corrections nécessaires pour la baseline (bundle apkmirror au lieu de l'APK upstream) dans `disassemble` :
-- retirer `xmlns:n1=".../apk/distribution"`, `n1:requiredSplitTypes` et `n1:splitTypes` du manifest (sinon le patch du manifest échoue, et Android exigerait des splits) ;
+- **fusionner les splits en un seul APK avec APKEditor 1.4.9 avant apktool** (vérification de signature Twitch faite avant, sur les APK d'origine). Décoder `base.apk` seul puis recopier les splits (méthode upstream) transforme en `@null` toutes les références vers des ressources de densité : 86 drawables cassés, crash au lancement (`Resources$NotFoundException: mr_button_dark_static`) ;
+- conséquence : `res/xml/splits0.xml` n'existe plus → contexte du patch `res.values.public.xml.patch` ajusté ;
+- retirer `xmlns:n1=".../apk/distribution"`, `n1:requiredSplitTypes` et `n1:splitTypes` du manifest (APKEditor le fait déjà ; garde-fou) ;
 - retirer `android:isSplitRequired="true"` **avec** son espace (sinon double espace → le patch du manifest échoue).
+
+Debug sur la tablette : adb installé (`winget Google.PlatformTools`), débogage USB actif. Tag logcat du mod : `LBTTV*`.
 
 `docker-build.sh` monte les scripts du repo dans le conteneur : une modif de `disassemble`/`build`/… ne demande pas de reconstruire l'image. **Après une modif de `disassemble`, supprimer le volume `bttv-cache-*`** (le cache est indexé sur le hash des APK seulement).
 

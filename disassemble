@@ -27,6 +27,7 @@ EOF
 [ -z "$APKTOOL_PATH" ] && APKTOOL_PATH=/opt/apktool/apktool.jar
 [ -z "$BUILD_COMPANION" ] && BUILD_COMPANION=/opt/build-companion
 [ -z "$UBER_APK_SIGNER_PATH" ] && UBER_APK_SIGNER_PATH=/opt/uber-apk-signer/uber-apk-signer-1.2.1.jar
+[ -z "$APKEDITOR_PATH" ] && APKEDITOR_PATH=/opt/APKEditor.jar
 
 [[ -f "twitch.zip" ]] && FILE=twitch.zip
 [[ -f "twitch.apk" ]] && FILE=twitch.apk
@@ -96,32 +97,25 @@ ERROR: " &&
 exit 1
 
 #
-# disassemble apk files
+# merge split apks into a single apk, then disassemble it
+#
+# Decoding base.apk on its own turns every reference to a resource that only
+# lives in a split (e.g. density drawables) into @null, which crashes the app
+# at runtime (Resources$NotFoundException). APKEditor merges the resource
+# tables first, keeping resource ids unchanged.
 #
 
-for file in .tmp/*.apk; do
-  echo $file
-  echo ====
-  $JAVA_PATH -Xmx256m -jar $APKTOOL_PATH d $file -o .tmp/disass/${file/.tmp\//} $file
-done
+mkdir -p .tmp/splits .tmp/merged
+ln .tmp/*.apk .tmp/splits/
 
-# move base
-[[ -d ".tmp/disass/tv.twitch.android.app.apk" ]] && echo "found tv.twitch.android.app.apk" && mv .tmp/disass/tv.twitch.android.app.apk .tmp/base
-[[ -d ".tmp/disass/base.apk" ]] && echo "found base.apk" && mv .tmp/disass/base.apk .tmp/base 
-[[ -d ".tmp/base" ]] || (echo "could not identify base please file an issue!" && exit 1)
-
-if [ $(find .tmp/disass | wc -l) != "1" ]; then
-  #
-  # copy all files to base (don't overwrite)
-  #
-  for dir in .tmp/disass/*; do
-    cp -r -n $dir/* .tmp/base
-  done
-
-  # fix public.xml
-  $BUILD_COMPANION fix .tmp/base .tmp/disass/*/res/values/public.xml
-  $BUILD_COMPANION yml .tmp/base .tmp/disass/*/apktool.yml
+if [ "$(ls .tmp/splits/*.apk | wc -l)" -gt 1 ]; then
+  echo "merging $(ls .tmp/splits/*.apk | wc -l) split apks with APKEditor"
+  $JAVA_PATH -Xmx4g -jar $APKEDITOR_PATH m -i .tmp/splits -o .tmp/merged/twitch.apk || exit 1
+else
+  cp .tmp/splits/*.apk .tmp/merged/twitch.apk
 fi
+
+$JAVA_PATH -Xmx4g -jar $APKTOOL_PATH d .tmp/merged/twitch.apk -o .tmp/base || exit 1
 
 # fix apktool's &ltannotation bug
 sed -i 's/&lt;annotation/<annotation/g; s/&lt;\/annotation/<\/annotation/g' .tmp/base/res/values*/plurals.xml

@@ -37,18 +37,23 @@ ARG APKTOOL_VERSION=2.9.3
 ARG UBER_APK_SIGNER_VERSION=1.3.0
 ARG BAKSMALI_VERSION=2.4.0
 ARG BUILD_COMPANION_VERSION=5.2.0
+# merges split apk bundles (apkmirror/Play) into one apk before apktool decodes it,
+# otherwise references to density-split resources decode as @null
+ARG APKEDITOR_VERSION=1.4.9
 
 RUN curl -fsSLO https://github.com/iBotPeaches/Apktool/releases/download/v${APKTOOL_VERSION}/apktool_${APKTOOL_VERSION}.jar && \
     curl -fsSLO https://github.com/patrickfav/uber-apk-signer/releases/download/v${UBER_APK_SIGNER_VERSION}/uber-apk-signer-${UBER_APK_SIGNER_VERSION}.jar && \
     curl -fsSLO https://bitbucket.org/JesusFreke/smali/downloads/baksmali-${BAKSMALI_VERSION}.jar && \
     curl -fsSL -o build-companion https://github.com/bttv-android/build-companion/releases/download/v${BUILD_COMPANION_VERSION}/build-companion && \
+    curl -fsSLO https://github.com/REAndroid/APKEditor/releases/download/V${APKEDITOR_VERSION}/APKEditor-${APKEDITOR_VERSION}.jar && \
     chmod +x build-companion && \
     sha256sum *.jar build-companion
 
 ENV APKTOOL_PATH=/opt/apktool_${APKTOOL_VERSION}.jar \
     UBER_APK_SIGNER_PATH=/opt/uber-apk-signer-${UBER_APK_SIGNER_VERSION}.jar \
     BAKSMALI_PATH=/opt/baksmali-${BAKSMALI_VERSION}.jar \
-    BUILD_COMPANION=/opt/build-companion
+    BUILD_COMPANION=/opt/build-companion \
+    APKEDITOR_PATH=/opt/APKEditor-${APKEDITOR_VERSION}.jar
 
 #
 # Git (used by disassemble / patch to track the "base" tag)
