@@ -29,13 +29,14 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | Feature | État 32.2.0 | Patches |
 |---|---|---|
 | Socle : manifest (package `tv.twitch.bttvandroid.app`), init du mod, User-Agent | porté | `patches/AndroidManifest.xml.patch`, `…TwitchApplication…`, `UserAgentProvider.rn60…` |
-| Settings : entrée « BTTV » (écran V1 forcé) → activité BTTV du mod | porté | `patches/settings/` |
-| Emotes BTTV/FFZ/7TV dans le chat live (+ emotes larges) | porté | `patches/emotes/` |
+| Settings : entrée « BTTV » (écran V1 forcé) → activité BTTV du mod | **porté, vérifié sur la tablette** (V1 forcé dans `iiz.f` et `SettingsActivity` : `x850.n()` → false, `p9o.a()` → true) | `patches/settings/` |
+| Emotes BTTV/FFZ/7TV dans le chat live (+ emotes larges) | **porté, vérifié sur la tablette** (2026-11-28 : emotes 7TV affichées, emote large OK) | `patches/emotes/` |
+| Emotes en VOD (chat rejoué) | porté, à tester : hook commun `o86.b` (tokens + chaîne du message) | `patches/emotes/ChatMessageModelFactory.o86…` |
 | Highlights / blocklist (mots-clés) | côté mod actif via le Tokenizer ; rendu du highlight à vérifier | — |
 | Emote picker (sets BTTV/FFZ/7TV chaîne + globaux) | porté, à tester | `patches/picker/EmotePickerState.aqf…` |
 | Autocomplétion des emotes dans la saisie | porté, à tester | `patches/picker/EmoteAutoCompleteMapProvider.tce…` |
 | Auto-claim des points (bonus) | porté, à tester (le bouton est resté en vues classiques : `v99`) | `patches/autoredeem/` |
-| Badges BTTV/FFZ/Chatterino | porté, à tester : liste enrichie dans `o86.b` (après `ChatMessageInterface.getBadges()`, `c66`), URL dans `hm5.b` (`ChatBadgeProvider.getChatBadgeImageUrl`) | `patches/badges/` |
+| Badges BTTV/FFZ/Chatterino | porté, à tester : liste enrichie dans `o86.b` (après `ChatMessageInterface.getBadges()`, `c66`), URL dans `hm5.b` (`ChatBadgeProvider.getChatBadgeImageUrl`) | `patches/badges/`, `patches/emotes/ChatMessageModelFactory.o86…` |
 | Messages supprimés visibles | porté, à tester : `a300.k` = `ChatUtil.createDeletedSpanFromChatMessageSpan` | `patches/deletedmsgs/` |
 | Split chat | à porter : `AbstractTwitchRecyclerViewAdapter`/ViewHolder obfusqués (`androidx…RecyclerView$ViewHolder` = `androidx/recyclerview/widget/i`) ; le holder des messages normaux reste à identifier (`rop` = `RegularMessageItemLayoutConfig`, layout `chat_message_item`) | legacy |
 | Carte d'emote (emote card) | à porter (`EmoteApiImpl` renvoie un `Single` RxJava, obfusqué) | legacy `emotecard/` |

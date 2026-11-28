@@ -27,11 +27,11 @@ import sys
 
 RE_CLASS_LINE = re.compile(r"^(L[^;\s]+;)\s*->\s*(L[^;\s]+;)\s*$")
 RE_MEMBER_LINE = re.compile(r"^\s+(\S+?)\s*->\s*(\S+)\s*$")
-RE_TYPE = re.compile(r"L[^;\s()]+;")
+# a type descriptor; ":" and "<>" excluded so that "->ALL:Lfoo;" does not match from the L of "ALL"
+RE_TYPE = re.compile(r"L[^;\s():<>]+;")
 # Lowner;->name(args)ret   or   Lowner;->name:type
 RE_MEMBER_REF = re.compile(r"(L[^;\s]+;)->([^\s(:]+)(\([^)\s]*\)\S+|:\S+)")
 RE_DEF_METHOD = re.compile(r"^(\.method\s+(?:[a-z\-]+\s+)*)([^\s(]+)(\([^)\s]*\)\S+)\s*$")
-RE_DEF_FIELD = re.compile(r"^(\.field\s+(?:[a-z\-]+\s+)*)([^\s:]+)(:\S+)(.*)$")
 
 # member names R8 never renames (framework overrides, constructors, enums)
 KEPT = {"<init>", "<clinit>", "toString", "equals", "hashCode", "getClass",

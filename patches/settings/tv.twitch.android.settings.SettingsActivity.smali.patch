@@ -1,7 +1,18 @@
 diff --git a/smali_classes5/tv/twitch/android/settings/SettingsActivity.smali b/smali_classes5/tv/twitch/android/settings/SettingsActivity.smali
 --- a/smali_classes5/tv/twitch/android/settings/SettingsActivity.smali
 +++ b/smali_classes5/tv/twitch/android/settings/SettingsActivity.smali
-@@ -1818,6 +1818,11 @@
+@@ -1798,6 +1798,10 @@
+     .line 483
+     move-result v0
+ 
++    # BTTV
++    const/4 v0, 0x0
++    # /BTTV
++
+     .line 484
+     if-nez v0, :cond_e
+ 
+@@ -1818,6 +1822,11 @@
      .line 493
      move-result v0
  
