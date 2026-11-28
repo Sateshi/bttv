@@ -22,7 +22,7 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | 2. Version cible | **fait** : 32.2.0 (versionCode 3202006, minSdk 32, targetSdk 36) | 19.0.1 et 32.2.0 décompilées avec apktool 3.0.3 (sha256 = release officielle) dans `D:\bttv\work\decompiled\{19.0.1,32.2.0}` via `porting/tools/decompile.sh`. 8/8 et 11/11 APK vérifiés signés Twitch. |
 | 3. Cartographie | **fait pour socle, settings, emotes du chat** ; le reste se cartographie au fil de l'étape 4 | outils `smali_index.py` + `match.py` (propagation par ancres via `mapping.tsv`), détails dans `MAPPING.md` |
 | 4. Port par feature | **en cours** : socle, settings (menu BTTV), emotes du chat portés ; voir le tableau des features | |
-| 5. Ajustements fork | **en cours** : CI réécrite (`.github/workflows/ci.yml`), README/CHANGELOG/manifest (0.50.0-beta) à jour ; updater désactivé | CI : secrets `TWITCH_BUNDLE_URL` (+ `TWITCH_BUNDLE_SHA256` optionnel), `KEYSTORE` (base64 du PKCS12), `KSPASS` ; Actions à activer sur le fork |
+| 5. Ajustements fork | **en cours** : CI réécrite (`.github/workflows/ci.yml`), README/CHANGELOG/manifest (0.50.0-beta) à jour ; updater réactivé sur `Sateshi/bttv` | CI : secrets `TWITCH_BUNDLE_URL` (+ `TWITCH_BUNDLE_SHA256` optionnel), `KEYSTORE` (base64 du PKCS12), `KSPASS` ; Actions à activer sur le fork |
 
 ## Features (étape 4)
 
@@ -33,15 +33,15 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | Emotes BTTV/FFZ/7TV dans le chat live (+ emotes larges) | **porté, vérifié sur la tablette** (2026-11-28 : emotes 7TV affichées, emote large OK). Emotes 7TV animées en `.gif` : le Glide de Twitch ne décode pas le WebP animé (le décodeur webp du mod, feature `glide/`, n'est pas porté) | `patches/emotes/` |
 | Emotes en VOD (chat rejoué) | porté, à tester : hook commun `o86.b` (tokens + chaîne du message) | `patches/emotes/ChatMessageModelFactory.o86…` |
 | Highlights / blocklist (mots-clés) | côté mod actif via le Tokenizer ; rendu du highlight à vérifier | — |
-| Emote picker (sets BTTV/FFZ/7TV chaîne + globaux) | **porté, vérifié sur la tablette** (sections « Global BTTV/FrankerFaceZ/7TV Emotes ») : hook sur l'événement `fqf` (NewEmoteSets), dont la liste va à l'état `aqf` **et** à l'action de rendu `ppf` (hooker `aqf` seul ne suffisait pas) | `patches/picker/EmotePickerNewEmoteSets.fqf…` |
-| Autocomplétion des emotes dans la saisie | porté, à tester | `patches/picker/EmoteAutoCompleteMapProvider.tce…` |
-| Auto-claim des points (bonus) | porté, à tester (le bouton est resté en vues classiques : `v99`) | `patches/autoredeem/` |
-| Badges BTTV/FFZ/Chatterino | porté, à tester : liste enrichie dans `o86.b` (après `ChatMessageInterface.getBadges()`, `c66`), URL dans `hm5.b` (`ChatBadgeProvider.getChatBadgeImageUrl`) | `patches/badges/`, `patches/emotes/ChatMessageModelFactory.o86…` |
+| Emote picker (sets BTTV/FFZ/7TV chaîne + globaux) | **porté, vérifié sur la tablette** (sections « Émojis 7TV de la chaîne » sur Hiro_lLoL et « Global BTTV/FrankerFaceZ/7TV Emotes ») : hook sur l'événement `fqf` (NewEmoteSets), dont la liste va à l'état `aqf` **et** à l'action de rendu `ppf` (hooker `aqf` seul ne suffisait pas) | `patches/picker/EmotePickerNewEmoteSets.fqf…` |
+| Autocomplétion des emotes dans la saisie | **porté, vérifié sur la tablette** (`:Feels` propose FeelsBadMan, FeelsGoodMan… avec leur image) | `patches/picker/EmoteAutoCompleteMapProvider.tce…` |
+| Auto-claim des points (bonus) | **porté, vérifié sur la tablette** (bonus réclamé tout seul, log `LBTTVChannelPoints`). Le bouton (`v99`) est lié deux fois par changement d'état : clics à moins de 3 s ignorés | `patches/autoredeem/` |
+| Badges BTTV/FFZ/Chatterino | porté, à tester (aucun porteur de badge croisé) : live = hook du constructeur `u46` (liste `u46.f` de `ChatMessageBadge` `c36`, userId = `ChatUserInfo` `vr6.e`) ; VOD = `o86.b` (après `ChatMessageInterface.getBadges()`, `c66`) ; URL dans `hm5.b` (`ChatBadgeProvider.getChatBadgeImageUrl`). Log `LBTTVBadges appendToBadges(<id>): ourBadges: […]` quand un porteur écrit | `patches/badges/`, `patches/emotes/ChatMessageModelFactory.o86…` |
 | Messages supprimés visibles | porté, à tester : `a300.k` = `ChatUtil.createDeletedSpanFromChatMessageSpan` | `patches/deletedmsgs/` |
 | Split chat | à porter : `AbstractTwitchRecyclerViewAdapter`/ViewHolder obfusqués (`androidx…RecyclerView$ViewHolder` = `androidx/recyclerview/widget/i`) ; le holder des messages normaux reste à identifier (`rop` = `RegularMessageItemLayoutConfig`, layout `chat_message_item`) | legacy |
 | Carte d'emote (emote card) | à porter (`EmoteApiImpl` renvoie un `Single` RxJava, obfusqué) | legacy `emotecard/` |
 | Emotes en VOD (chomments), anon chat, sleep timer, messages supprimés, bits, subs, watch parties, devtools, bottom sheet chat, stream settings, Glide webp/svg | à porter | `porting/legacy-patches/19.0.1/` |
-| Updater | **désactivé** (pointe encore sur upstream) — étape 5 | — |
+| Updater | **porté** : vérifie `https://api.github.com/repos/Sateshi/bttv/releases/latest` (job tous les 2 jours + bouton des settings), ne propose qu'une version plus récente, 404 = pas de release. Activité framework + HttpURLConnection (OkHttp/AppCompat/Markwon obfusqués), notes de version en texte brut. Vérifié : job → « no release ». Téléchargement + installation à tester à la première release | `patches/AndroidManifest.xml.patch` (`REQUEST_INSTALL_PACKAGES`) |
 
 Les patches 19.0.1 non portés sont dans `porting/legacy-patches/19.0.1/` (référence) ; `patches/` ne contient que ce qui vise la 32.2.0.
 
@@ -126,8 +126,8 @@ Mesuré avec `python -I porting/tools/survey.py <old> <new>` :
 
 ## Prochaine action
 
-État au 2026-11-28 (pause demandée) : APK 0.50.0-beta installé sur la tablette (`D:/bttv/work/port322/twitch.apk`). Vérifiés sur l'appareil : emotes du chat live (7TV, larges, animées en GIF), entrée « BTTV » + écran BTTV, picker (sets globaux).
+État au 2026-11-28 (soir) : APK 0.50.0-beta à jour installé sur la tablette (`D:/bttv/work/port322/twitch.apk`). Vérifiés sur l'appareil : emotes du chat live, entrée et écran BTTV, picker (sets de chaîne + globaux), autocomplétion, auto-claim, job de l'updater.
 
-1. Tester : sets de chaîne dans le picker (chaîne avec emotes BTTV/7TV, ex. TraYtoNlol), autocomplétion (`:` + début d'emote), auto-claim des points, badges BTTV/FFZ, messages supprimés (option à activer), emotes en VOD. Logs : `adb logcat -G 16M` puis `adb logcat | grep LBTTV` (le buffer par défaut est saturé par OxygenOS). Ne pas accepter les « Règles du chat » d'une chaîne à la place de l'utilisateur.
+1. Tester : emotes en VOD (chaîne avec des VOD publiques : celles de TraYtoNlol sont réservées aux abonnés), badges (attendre un porteur BTTV/FFZ/Chatterino, log `LBTTVBadges`), messages supprimés (option à activer). Logs : `adb logcat -G 16M` puis `adb logcat | grep LBTTV`. Ne pas accepter les « Règles du chat » d'une chaîne à la place de l'utilisateur (ZeratoR et VGBootCamp en ont).
 2. Features restantes : split chat (holder des messages : `r86`/`m3d`, bind à trouver), carte d'emote, bottom sheet des settings du chat, sleep timer, anon chat, décodeur webp/svg du mod (`glide/`), puis le reste (`porting/legacy-patches/19.0.1/`).
-3. Étape 5 : réactiver l'updater sur `Sateshi/bttv` (UpdaterActivity utilise encore OkHttp → HttpURLConnection), activer Actions sur le fork et créer les secrets.
+3. Étape 5 : activer Actions sur le fork, créer les secrets (`TWITCH_BUNDLE_URL`, `KEYSTORE`, `KSPASS`), pousser un tag `v0.50.0-beta`, publier la release brouillon (l'updater ignore brouillons et prereleases), puis tester le téléchargement/installation par l'updater.
