@@ -26,6 +26,14 @@ public class EmoteUrlUtil {
         return realIdToUrl(realId);
     }
 
+    /** True for urls of BTTV/FFZ/7TV emotes (called from the chat image target, must not throw). */
+    public static boolean isBttvEmoteUrl(String url) {
+        if (url == null) {
+            return false;
+        }
+        return url.contains("betterttv.net") || url.contains("7tv.app") || url.contains("frankerfacez.com");
+    }
+
     public static String extractBTTVId(String id) {
         if (!id.startsWith("BTTV-")) {
             return null;

@@ -1,0 +1,23 @@
+diff --git a/smali_classes5/tv/twitch/android/util/EmoteUrlUtil.smali b/smali_classes5/tv/twitch/android/util/EmoteUrlUtil.smali
+--- a/smali_classes5/tv/twitch/android/util/EmoteUrlUtil.smali
++++ b/smali_classes5/tv/twitch/android/util/EmoteUrlUtil.smali
+@@ -1245,6 +1245,19 @@
+     .line 4
+     invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 
++    # BTTV
++    #  return our url if bttv emote
++    invoke-static {p1}, Lbttv/emote/EmoteUrlUtil;->getEmoteUrl(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :bttv_not_bttv
++
++    return-object v0
++
++    :bttv_not_bttv
++    # /BTTV
++
+     .line 5
+     .line 6
+     .line 7

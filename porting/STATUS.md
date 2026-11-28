@@ -20,17 +20,44 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | 0. Fork + prise en main | fait | fork https://github.com/Sateshi/bttv, branche `port/32.2.0` poussée. |
 | 1. Baseline 19.0.1 | **fait** (2026-11-28) : testé sur OnePlus Pad (Android 15), connexion OK, emotes BTTV/FFZ/7TV OK dans le chat | bundle apkmirror 19.0.1 (8 APK vérifiés signés Twitch). 82/82 patches appliqués. APK : `D:\bttv\work\baseline\dist\twitch.apk` (package `tv.twitch.bttvandroid.app`, 0.43.2-beta, versionCode 1208000338, signé avec la clé stable, SHA-256 cert `f5998368…faf741`). |
 | 2. Version cible | **fait** : 32.2.0 (versionCode 3202006, minSdk 32, targetSdk 36) | 19.0.1 et 32.2.0 décompilées avec apktool 3.0.3 (sha256 = release officielle) dans `D:\bttv\work\decompiled\{19.0.1,32.2.0}` via `porting/tools/decompile.sh`. 8/8 et 11/11 APK vérifiés signés Twitch. |
-| 3. Cartographie | **en cours** : socle + settings faits (sauf cookie consent, badges, bottom sheet du chat), emotes commencées | outils `smali_index.py` + `match.py` (propagation par ancres via `mapping.tsv`), détails dans `MAPPING.md` |
-| 4. Port par feature | à faire | |
+| 3. Cartographie | **fait pour socle, settings, emotes du chat** ; le reste se cartographie au fil de l'étape 4 | outils `smali_index.py` + `match.py` (propagation par ancres via `mapping.tsv`), détails dans `MAPPING.md` |
+| 4. Port par feature | **en cours** : socle, settings (menu BTTV), emotes du chat portés ; voir le tableau des features | |
 | 5. Ajustements fork | à faire | |
+
+## Features (étape 4)
+
+| Feature | État 32.2.0 | Patches |
+|---|---|---|
+| Socle : manifest (package `tv.twitch.bttvandroid.app`), init du mod, User-Agent | porté | `patches/AndroidManifest.xml.patch`, `…TwitchApplication…`, `UserAgentProvider.rn60…` |
+| Settings : entrée « BTTV » (écran V1 forcé) → activité BTTV du mod | porté | `patches/settings/` |
+| Emotes BTTV/FFZ/7TV dans le chat live (+ emotes larges) | porté | `patches/emotes/` |
+| Highlights / blocklist (mots-clés) | côté mod actif via le Tokenizer ; rendu du highlight à vérifier | — |
+| Badges BTTV/FFZ | à porter (`ChatMessageDelegate`, `ChatBadgeProvider`) | legacy |
+| Emote picker, autocomplete, carte d'emote | à porter | legacy `picker/`, `emotecard/` |
+| Auto-claim des points | à porter (bouton réécrit, à investiguer) | legacy `autoredeem/` |
+| Emotes en VOD (chomments), split chat, anon chat, sleep timer, messages supprimés, bits, subs, watch parties, devtools, bottom sheet chat, stream settings, Glide webp/svg | à porter | `porting/legacy-patches/19.0.1/` |
+| Updater | **désactivé** (pointe encore sur upstream) — étape 5 | — |
+
+Les patches 19.0.1 non portés sont dans `porting/legacy-patches/19.0.1/` (référence) ; `patches/` ne contient que ce qui vise la 32.2.0.
+
+## Comment le mod parle à une Twitch obfusquée
+
+- Le Java du mod garde les **stubs lisibles** (`mod/twitch`, ex. `tv.twitch.chat.library.model.ChatMessageInfo`). Après compilation, `buildsource` lance `mod/tools/remap.py` avec **`mod/twitch/obfuscation.map`** qui renomme dans le smali du mod les classes/membres vers les noms R8 de la version cible (`ChatMessageInfo` → `u46`, `tokens` → `e`). Une nouvelle version de Twitch = un nouveau `obfuscation.map` (+ patches) ; le Java bouge peu. Les membres non mappés d'une classe renommée sont signalés au build (`remap: WARNING`).
+- Le mod n'utilise plus les librairies de l'hôte qui sont obfusquées (OkHttp, RxJava, Glide, appcompat) : réseau en `HttpURLConnection`, settings en activité framework.
+- Les patches smali qui appellent le mod utilisent directement les noms obfusqués (`Lbttv/Tokenizer;->retokenizeChatMessageInfo(Lu46;)V`).
+- `smali_classes5` est plein (limite 64K références d'un dex) : `patches/dex-overflow.txt` liste ce que `./build` déplace dans un dex supplémentaire. Le mod va dans le premier `smali_classesN` libre (créé par `./disassemble`).
+
+## Espace de travail des patches
+
+`D:ttv\work\disass-32.2.0` : copie de l'app décodée (apktool 3.0.3) avec les mêmes corrections que `./disassemble`, en repo git avec un tag `base`. On y modifie le smali, puis `porting/tools/mkpatch.sh <workspace> <fichier> patches/<feature>/<Nom>.<obf>.smali.patch` exporte le patch. Les 4 fichiers aux noms réservés Windows (`prn.smali`, `con.smali`…) sont exclus de git (`.git/info/exclude`) : ne pas les patcher depuis Windows.
 
 ## Build local (une commande)
 
 ```bash
-# une fois : construire l'image
-docker build -t bttv-builder:baseline .
+# une fois : construire l'image (apktool 3.0.3, python3)
+docker build -t bttv-builder:32.2.0 .
 # build : bundle .zip/.apkm ou .apk → <out>/twitch.apk
-porting/tools/docker-build.sh ../tv.twitch.android.app_19.0.1-…zip ../work/baseline/dist
+porting/tools/docker-build.sh ../tv.twitch.android.app_32.2.0-…zip ../work/port322
 ```
 
 - Clé de signature stable : `D:\bttv\keys\bttv.jks` (alias `bttv-android`, PKCS12), mot de passe dans `D:\bttv\keys\keystore.env`. **Hors repo, à sauvegarder** : la perdre oblige à désinstaller l'app (et ses données) pour installer une nouvelle version.
@@ -43,7 +70,7 @@ porting/tools/docker-build.sh ../tv.twitch.android.app_19.0.1-…zip ../work/bas
 | Image de base | debian:buster + openjdk-11 | eclipse-temurin:11-jdk-jammy | buster EOL ; JDK 11 requis par Gradle 7.2 / AGP 4.1.3 |
 | cmdline-tools | 6858069 | 6858069 | dernière version compatible JDK 11 |
 | build-tools | 30.0.0 (+30.0.3 auto) | 30.0.3 + android-30 préinstallés | ce que demande `mod/*/build.gradle` |
-| apktool | 2.9.3 | 2.9.3 | le smali produit doit correspondre aux patches |
+| apktool | 2.9.3 | 3.0.3 (sha256 vérifié dans le Dockerfile) | 32.2.0 (compileSdk 37) ; `--use-aapt2` n'existe plus, `./build` l'omet |
 | uber-apk-signer | 1.2.1 | 1.3.0 | même CLI, apksigner plus récent |
 | APKEditor | — | 1.4.9 | fusion des splits avant décodage |
 | baksmali | 2.4.0 | 2.4.0 | |

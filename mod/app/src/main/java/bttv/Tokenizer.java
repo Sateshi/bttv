@@ -196,6 +196,24 @@ public class Tokenizer {
         }
     }
 
+    /**
+     * Twitch 32.2.0: called at the end of the ChatMessageInfo constructor
+     * (patches/emotes/u46.smali.patch), so every chat message gets the
+     * BTTV/FFZ/7TV emotes before Twitch renders it. Must never throw.
+     *
+     * @noinspection unused
+     */
+    public static void retokenizeChatMessageInfo(ChatMessageInfo info) {
+        try {
+            if (info == null || info.tokens == null) {
+                return;
+            }
+            retokenizeLiveChatMessage(info);
+        } catch (Throwable t) {
+            Log.e("LBTTV", "retokenizeChatMessageInfo failed", t);
+        }
+    }
+
     public static void retokenizeLiveChatMessage(ChatMessageInfo info) {
         Context ctx = Data.ctx;
         int channel = Data.currentBroadcasterId;
@@ -206,14 +224,13 @@ public class Tokenizer {
         boolean shouldBlock = false;
 
         for (tv.twitch.chat.library.model.MessageToken token : info.tokens) {
-            Log.d("LBTTV", "retokenizeLiveChatMessage: " + token);
             if (!isTextToken(token)) {
                 if (isEmoteToken(token) && !newTokens.isEmpty()) {
                     tv.twitch.chat.library.model.MessageToken prevToken = newTokens.get(newTokens.size() - 1);
                     if (prevToken != null && !endsWithSpace(prevToken)) {
                         tv.twitch.chat.library.model.MessageToken.TextToken spaceToken = new tv.twitch.chat.library.model.MessageToken.TextToken(
                                 " ",
-                                new tv.twitch.chat.library.model.AutoModFlags()
+                                new tv.twitch.chat.library.model.AutoModFlags(0, 0, 0, 0)
                         );
                         newTokens.add(spaceToken);
                     }

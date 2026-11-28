@@ -112,23 +112,40 @@ Patch : après `invoke-virtual {p1}, Landroid/content/Context;->getPackageName()
 | `androidx.fragment.app.FragmentActivity` | `androidx.fragment.app.s` | high | |
 | `androidx.fragment.app.Fragment` | `androidx.fragment.app.n` | high | |
 
-Points de patch prévus :
-1. `khz` : ajouter les valeurs `BTTV`, `BTTV_HIGHLIGHTS`, `BTTV_CREDITS`, `BTTV_BLACKLIST`, `BTTV_INVOKE_UPDATE_CHECK` (`<clinit>`, `$values()`, ordinaux à la suite des existants).
-2. `pio` : ajouter `new zf20("BTTV", "", khz.BTTV, flags)` dans la liste `mm2.i`.
-3. `wbn.n(khz)` : `if p1 == khz.BTTV` → `bttv.api.Settings.open(pio)` (nouvelle API du mod).
-4. `SettingsActivity` : forcer la branche `MainSettingsFragment` (V1).
-5. `diz` : ajouter `BTTVEmotesEnabled` (à confirmer : utile seulement si le mod lit cette préférence).
+Implémenté (patches `patches/settings/`), plus simple que le plan initial :
+1. `SettingsActivity.onCreate` : `p9o.a()` forcé à `true` → toujours `MainSettingsFragment` (V1).
+2. `pio.x2()` : une entrée `zf20("BTTV", "Emotes, highlights, chat", null, 0x14)` juste après « Account », enregistrée par `bttv.settings.SettingsMenu.setEntry`.
+3. `lm2.E(zf20)` (listener des clics de sous-menu de `mm2`, classe fusionnée, cas `a == 0`) : `SettingsMenu.onSubMenuClicked(mm2.f, model)` d'abord ; `true` → l'activité BTTV est ouverte.
+4. **Pas** de nouvelle valeur dans l'enum `khz` (chirurgie de `<clinit>`/`$VALUES`/`EnumEntries` évitée) ni de patch de `wbn.n` : `lm2.E` ignore déjà les entrées sans destination.
+5. L'écran BTTV est une **activité framework** du mod (`bttv.settings.SettingsActivity`, construite depuis l'enum `Settings`), plus un fragment Twitch : rien à remapper quand Twitch change. `Settings`/`UserPreferences` utilisent maintenant l'enum du mod `bttv.settings.Destination` au lieu de `SettingsDestination` (sinon l'init de `Settings` plantait faute de classe).
 
 ### Bottom sheet des settings du chat — `ChatSettingsViewDelegate` (à faire)
 
 Le layout `chat_settings_bottom_sheet` est utilisé par `smali_classes5/eo6.smali` (candidat ViewDelegate, à vérifier).
 
-## 3. Emotes (premiers repères, à poursuivre)
+## 3. Emotes dans le chat
+
+### Chemin 32.2.0
+
+- Les messages du chat (IRC, historique, ses propres messages) passent tous par le constructeur de `u46` (`ChatMessageInfo`) : le patch y appelle `bttv.Tokenizer.retokenizeChatMessageInfo(this)` à la fin, au lieu d'accrocher la factory de rendu (`ChatMessageFactory`, plus identifiable). Les champs `e` (tokens) et `g` (messageType) perdent `final`.
+- Le rendu d'un token emote demande son URL à `uz0.a(Context, id, sz0, Float)` (`AnimatedEmotesUrlUtil.generateEmoteUrl`) → patché pour renvoyer `tz0(url BTTV, setting)` si l'id commence par `BTTV-`. `EmoteUrlUtil.c(Context, id)` (URL v1) aussi.
+- L'ID de la chaîne vient de `ht6.t2(ChannelInfo, String, StreamType)` = `ChatViewPresenter.setChannel` (seule méthode de l'app avec cette signature). `ChannelInfo.getTuid()` (gardé) → `Tuid.toString()` = id numérique.
+
+### Classes
 
 | 19.0.1 | 32.2.0 | Confiance | Indice |
 |---|---|---|---|
+| `tv.twitch.chat.library.model.ChatMessageInfo` | `u46` | high | toString ; champs `e`=tokens, `g`=messageType |
+| `tv.twitch.chat.library.model.MessageToken` | `dpp` | high | super de `bpp`/`yop` |
+| `…MessageToken$TextToken` | `bpp` | high | toString `TextToken(text=`, `b()`=text, `a()`=flags |
+| `…MessageToken$EmoteToken` | `yop` | high | toString `EmoteToken(text=`, `b()`=text, `a()`=id |
+| `tv.twitch.chat.library.model.AutoModFlags` | `mw1` | high | toString ; ctor `(IIII)` |
+| `tv.twitch.android.shared.emotes.utils.AnimatedEmotesUrlUtil` | `uz0` | high | chaîne `https://static-cdn.jtvnw.net/emoticons/v2/` |
+| `…AnimatedEmotesUrlUtil$EmoteUrlAnimationSetting` | `sz0` | high | enum `DEFAULT`, `STATIC` |
+| `…AnimatedEmotesUrlUtil$EmoteUrlDetails` | `tz0` | high | `(String url, sz0)` |
+| `tv.twitch.android.shared.chat.ChatViewPresenter` | `ht6` | high | `setChannel` = `t2(ChannelInfo, String, StreamType)` |
 | `tv.twitch.android.util.EmoteUrlUtil` | même nom | high | gardé |
-| `tv.twitch.chat.library.model.ChatMessageInfo` | `u46` | high | toString |
+| `tv.twitch.android.models.channel.ChannelInfo`, `…models.Tuid`, `…models.streams.StreamModel` | mêmes noms | high | gardés (ids : `Tuid` au lieu de `int`) |
 | `tv.twitch.android.models.emotes.EmoteModelType` | `vof` | high | enum |
 | `tv.twitch.android.models.emotes.EmoteModelAssetType` | `tof` | high | enum |
 | `tv.twitch.android.shared.emotes.emotepicker.models.EmoteImageDescriptor` | `mof` | high | enum |
@@ -136,11 +153,19 @@ Le layout `chat_settings_bottom_sheet` est utilisé par `smali_classes5/eo6.smal
 | `tv.twitch.android.shared.emotes.models.EmoteMessageInput` | `pof` | high | toString |
 | `tv.twitch.android.shared.emotes.emotepicker.EmotePickerTrackingMetadata` | `pqf` | high | toString |
 | `tv.twitch.android.models.chomments.ChommentModel` | `u27` | high | toString |
-| `tv.twitch.chat.library.model.AutoModFlags` | `mw1` | high | toString |
 | layout `chat_message_item` | utilisé par `rop` | high | ID de ressource |
 | layout `chat_view_delegate` | utilisé par `jvb` | high | ID de ressource |
 | layout `emote_picker` | utilisé par `gx` | high | ID de ressource |
 | `tv.twitch.android.models.emotes.EmoteCardModel` | `a800` ? | low | forme seulement |
+
+Pas encore porté : `GlideChatImageTarget` (emotes larges), `ChatMessageDelegate` (badges BTTV), `ChommentMessageFactory` (VOD), `EmoteApiImpl` (carte d'emote), `SubNoticeChatMessageFactory` (couvert par le hook `u46` a priori).
+
+## 4. Librairies obfusquées dans l'hôte
+
+OkHttp, RxJava (`io.reactivex.Single`…), Glide, appcompat, `androidx.core.util.Pair` n'existent plus sous leur nom dans 32.2.0. Le mod ne peut plus « emprunter » ces classes à Twitch :
+- réseau : `bttv.Network` utilise `HttpURLConnection` (plus OkHttp) ;
+- androidx/material/androidsvg : copies du mod embarquées dans son dex (`buildsource`, `rsync --ignore-existing`) ;
+- Glide : **pas** copié (le Glide de Twitch occupe `com/bumptech/glide/*` sous des noms courts) → les features Glide du mod (webp/svg) restent à porter contre le Glide obfusqué.
 
 ## Cas réécrits sans équivalent direct (à arbitrer)
 

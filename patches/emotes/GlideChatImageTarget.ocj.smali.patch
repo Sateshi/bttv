@@ -1,0 +1,28 @@
+diff --git a/smali_classes5/ocj.smali b/smali_classes5/ocj.smali
+--- a/smali_classes5/ocj.smali
++++ b/smali_classes5/ocj.smali
+@@ -233,6 +233,24 @@
+     :cond_0
+     iget-boolean v2, p0, Locj;->d:Z
+ 
++    # BTTV
++    #  BTTV/FFZ/7TV emotes can be wide: scale them to the line height
++    #  (keep the aspect ratio) instead of fitting them into a square
++    iget-object v4, p0, Locj;->b:Lil60;
++
++    iget-object v4, v4, Lil60;->a:Ljava/lang/String;
++
++    invoke-static {v4}, Lbttv/emote/EmoteUrlUtil;->isBttvEmoteUrl(Ljava/lang/String;)Z
++
++    move-result v4
++
++    if-eqz v4, :bttv_not_bttv
++
++    const/4 v2, 0x1
++
++    :bttv_not_bttv
++    # /BTTV
++
+     .line 49
+     .line 50
+     iget v3, p0, Locj;->c:I
