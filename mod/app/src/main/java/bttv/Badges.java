@@ -28,7 +28,10 @@ public class Badges {
     * Appends our badges to the list of badges if the user has any
     */
     public static void appendToBadges(ChatMessageInfo chatMessageInfo, List<MessageBadge> originalBadges) {
-        String userId = String.valueOf(chatMessageInfo.getUserInfo().getUserId());
+        appendToBadges(String.valueOf(chatMessageInfo.getUserInfo().getUserId()), originalBadges);
+    }
+
+    public static void appendToBadges(String userId, List<MessageBadge> originalBadges) {
 
         List<BTTVBadge> ourBadges = userToBadgesMap.get(userId);
 
@@ -67,10 +70,10 @@ public class Badges {
     }
 
     public static String getUrl(int _channelId, String badgeName, String badgeVersion) {
-        Log.d(TAG, "getUrl(" + badgeName + "): badgeVersion: " + badgeVersion);
-        if (!badgeVersion.equals(BADGE_VERSION)) {
+        if (!BADGE_VERSION.equals(badgeVersion)) {
             return null;
         }
+        Log.d(TAG, "getUrl(" + badgeName + ")");
         String[] split = badgeName.split("-");
         String userId = split[0];
         int ix = Integer.parseInt(split[1]);

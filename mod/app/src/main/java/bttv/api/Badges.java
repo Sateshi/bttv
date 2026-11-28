@@ -27,4 +27,43 @@ public class Badges {
             return null;
         }
     }
+
+    private static final ThreadLocal<String> currentUserId = new ThreadLocal<>();
+
+    /**
+     * Twitch 32.2.0: the message whose badges are about to be read
+     * (o86.b, right after ChatMessageInterface.getBadges()).
+     *
+     * @noinspection unused
+     */
+    public static void setCurrentMessage(tv.twitch.android.shared.chat.pub.messages.ui.ChatMessageInterface message) {
+        try {
+            tv.twitch.android.models.Tuid tuid = message == null ? null : message.getUserId();
+            currentUserId.set(tuid == null ? null : tuid.toString());
+        } catch (Throwable t) {
+            currentUserId.set(null);
+            Log.e(TAG, "setCurrentMessage: ", t);
+        }
+    }
+
+    /** @noinspection unused (Twitch 32.2.0, o86.b) returns a copy with the user's BTTV badges */
+    public static List<MessageBadge> withOurBadges(List<MessageBadge> badges) {
+        try {
+            String userId = currentUserId.get();
+            if (badges == null || userId == null) {
+                return badges;
+            }
+            List<MessageBadge> copy = new java.util.ArrayList<>(badges);
+            bttv.Badges.appendToBadges(userId, copy);
+            return copy;
+        } catch (Throwable t) {
+            Log.e(TAG, "withOurBadges: ", t);
+            return badges;
+        }
+    }
+
+    /** @noinspection unused (Twitch 32.2.0, hm5.b = ChatBadgeProvider.getChatBadgeImageUrl) */
+    public static String getUrl(String badgeName, String badgeVersion) {
+        return getUrl(-1, badgeName, badgeVersion);
+    }
 }

@@ -62,3 +62,10 @@ Ltv/twitch/android/models/emotes/EmoteSet; -> Lzrf;
 Ltv/twitch/android/models/emotes/EmoteSet$GenericEmoteSet; -> Lvrf;
     getEmotes()Ljava/util/List; -> a
     getSetId()Ljava/lang/String; -> b
+
+# --- badges ---
+Ltv/twitch/android/shared/chat/pub/messages/ui/ChatMessageInterface; -> Lc66;
+    getUserId()Ltv/twitch/android/models/Tuid; -> getUserId
+    getBadges()Ljava/util/List; -> getBadges
+    getDisplayName()Ljava/lang/String; -> getDisplayName
+    getUserName()Ljava/lang/String; -> getUserName

@@ -1,0 +1,19 @@
+diff --git a/smali_classes5/o86.smali b/smali_classes5/o86.smali
+--- a/smali_classes5/o86.smali
++++ b/smali_classes5/o86.smali
+@@ -268,6 +268,15 @@
+     .line 99
+     move-result-object v3
+ 
++    # BTTV
++    #  add the user's BTTV/FFZ/Chatterino badges
++    invoke-static/range {p2 .. p2}, Lbttv/api/Badges;->setCurrentMessage(Lc66;)V
++
++    invoke-static {v3}, Lbttv/api/Badges;->withOurBadges(Ljava/util/List;)Ljava/util/List;
++
++    move-result-object v3
++    # /BTTV
++
+     .line 100
+     invoke-static {v3}, Lfa4;->p(Ljava/util/List;)Ljava/util/ArrayList;
+ 

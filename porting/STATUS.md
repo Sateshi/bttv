@@ -35,9 +35,11 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | Emote picker (sets BTTV/FFZ/7TV chaîne + globaux) | porté, à tester | `patches/picker/EmotePickerState.aqf…` |
 | Autocomplétion des emotes dans la saisie | porté, à tester | `patches/picker/EmoteAutoCompleteMapProvider.tce…` |
 | Auto-claim des points (bonus) | porté, à tester (le bouton est resté en vues classiques : `v99`) | `patches/autoredeem/` |
-| Badges BTTV/FFZ | à porter : `ChatBadgeProvider.getChatBadgeImageUrl` introuvable pour l'instant (fusionné/réécrit) ; `MessageBadge` gardé, `ChatUserInfo` = `vr6` | legacy |
+| Badges BTTV/FFZ/Chatterino | porté, à tester : liste enrichie dans `o86.b` (après `ChatMessageInterface.getBadges()`, `c66`), URL dans `hm5.b` (`ChatBadgeProvider.getChatBadgeImageUrl`) | `patches/badges/` |
+| Messages supprimés visibles | porté, à tester : `a300.k` = `ChatUtil.createDeletedSpanFromChatMessageSpan` | `patches/deletedmsgs/` |
+| Split chat | à porter : `AbstractTwitchRecyclerViewAdapter`/ViewHolder obfusqués (`androidx…RecyclerView$ViewHolder` = `androidx/recyclerview/widget/i`) ; le holder des messages normaux reste à identifier (`rop` = `RegularMessageItemLayoutConfig`, layout `chat_message_item`) | legacy |
 | Carte d'emote (emote card) | à porter (`EmoteApiImpl` renvoie un `Single` RxJava, obfusqué) | legacy `emotecard/` |
-| Emotes en VOD (chomments), split chat, anon chat, sleep timer, messages supprimés, bits, subs, watch parties, devtools, bottom sheet chat, stream settings, Glide webp/svg | à porter | `porting/legacy-patches/19.0.1/` |
+| Emotes en VOD (chomments), anon chat, sleep timer, messages supprimés, bits, subs, watch parties, devtools, bottom sheet chat, stream settings, Glide webp/svg | à porter | `porting/legacy-patches/19.0.1/` |
 | Updater | **désactivé** (pointe encore sur upstream) — étape 5 | — |
 
 Les patches 19.0.1 non portés sont dans `porting/legacy-patches/19.0.1/` (référence) ; `patches/` ne contient que ce qui vise la 32.2.0.
@@ -123,10 +125,7 @@ Mesuré avec `python -I porting/tools/survey.py <old> <new>` :
 
 ## Prochaine action
 
-Reprendre l'étape 3 (cartographie), priorité **emotes** :
-1. régénérer les index si `work/index/*.pkl` manque (commandes en tête de `MAPPING.md`) ;
-2. patches `emotes/` : `ChatMessageFactory`, `ChatMessageSpanFactory`, `ChatMessageDelegate`, `EmoteApiImpl`, `AnimatedEmotesUrlUtil`, `GlideChatImageTarget`, `ChommentMessageFactory`…, en partant des ancres déjà confirmées (`u46`, `rop`, `jvb`, `EmoteUrlUtil`) ;
-3. patches `glide/` (Glide est en partie obfusqué : `Registry` → `f1x` ?) ;
-4. ajouter chaque correspondance confirmée à `mapping.tsv` (elle sert d'ancre pour la suite) et à `MAPPING.md`.
-
-Restes du socle : cookie consent, `ChatBadgeProvider`, `ChatSettingsViewDelegate` (bottom sheet : `eo6` ?).
+1. **Tester sur la tablette** l'APK `D:/bttv/work/port322/twitch.apk` (installé, 0.50.0-beta) : emotes BTTV/FFZ/7TV dans le chat d'un stream, emotes larges/animées, entrée « BTTV » dans Paramètres et son écran, picker et autocomplétion (`:` + début d'emote), auto-claim des points, badges BTTV, messages supprimés (option à activer). Logs : `adb logcat | grep LBTTV`.
+2. Corriger ce qui ne marche pas (les hooks sont tous dans `patches/`, voir `MAPPING.md`).
+3. Features restantes, dans l'ordre : split chat, emotes en VOD (chomments), carte d'emote, bottom sheet des settings du chat, sleep timer, anon chat, puis le reste (`porting/legacy-patches/19.0.1/`).
+4. Étape 5 : réactiver l'updater sur `Sateshi/bttv` (UpdaterActivity utilise encore OkHttp → HttpURLConnection), activer Actions sur le fork et créer les secrets.

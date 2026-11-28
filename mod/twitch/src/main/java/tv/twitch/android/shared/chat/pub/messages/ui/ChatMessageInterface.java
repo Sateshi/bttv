@@ -17,4 +17,9 @@ public interface ChatMessageInterface {
 
     String getUserName();
 
+    /** Twitch 32.x */
+    default tv.twitch.android.models.Tuid getUserId() {
+        throw new IllegalStateException("stub");
+    }
+
 }
