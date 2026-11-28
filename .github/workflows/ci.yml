@@ -1,4 +1,14 @@
 name: build
+# Builds the mod for the Twitch version the patches target (see porting/STATUS.md).
+#
+# The Twitch apk is never stored in the repo. Repository secrets:
+#   TWITCH_BUNDLE_URL     direct download link to the Twitch bundle (.zip/.apkm of split apks, or .apk),
+#                         e.g. a private release asset or a private storage link
+#   TWITCH_BUNDLE_SHA256  (optional) sha256 of that file, checked before building
+#   KEYSTORE              base64 of the PKCS12 keystore (alias bttv-android)
+#   KSPASS                keystore password
+# The pipeline itself (./disassemble) also checks that every apk is signed by Twitch.
+# Without TWITCH_BUNDLE_URL (e.g. pull requests from forks) the build is skipped.
 on:
   push:
     tags:
@@ -7,95 +17,101 @@ on:
     paths-ignore:
       - "README.md"
       - "architecture.md"
-      - 'CHANGELOG.md'
-      - 'CONTRIBUTING.md'
+      - "CHANGELOG.md"
+      - "CONTRIBUTING.md"
+      - "porting/**"
     branches-ignore:
-    - 'bttv/l10n_master'
+      - "bttv/l10n_master"
   workflow_dispatch: {}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      TWITCH_BUNDLE_URL: ${{ secrets.TWITCH_BUNDLE_URL }}
     steps:
-      # checkout current state of repo
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      # set env variables
-      - name: set variables
-        run: |          
-          echo "APK_URL=https://www.dropbox.com/scl/fi/tbvzo1maqc4mhiv9g9ua9/twitch-19.0.1.apk\?rlkey=sddfn7rh4z802q4wsl46cvatz\&st=byzd585o\&dl=1" >> $GITHUB_ENV
-
-      # get keystore.kjs from secret
-      - name: create keystore.kjs from secret
-        run: echo "${{ secrets.KEYSTORE }}" | base64 -d > keystore.jks
-
-      # download apk when cache miss
-      - name: download base
-        if: steps.apk-cache.outputs.cache-hit != 'true'
-        run: wget ${{ env.APK_URL }} -O twitch.apk
-
-      # run the build using docker container
-      - name: run build
+      - name: check secrets
+        id: secrets
         run: |
-          docker run --rm \
-            -v $(pwd)/twitch.apk:/usr/build/twitch.apk \
-            -v $(pwd)/bttv.manifest.json:/usr/build/bttv.manifest.json \
-            -v $(pwd)/dist:/usr/build/dist \
-            -v $(pwd)/mod:/usr/build/mod \
-            -v $(pwd)/patches:/usr/build/patches \
-            -v $(pwd)/.all-contributorsrc:/usr/build/.all-contributorsrc \
-            -v $(pwd)/keystore.jks:/usr/build/keystore.jks \
-            -e KS=/usr/build/keystore.jks \
-            -e KSPASS=${{ secrets.KSPASS }} \
-            ghcr.io/bttv-android/builder
+          if [ -z "$TWITCH_BUNDLE_URL" ]; then
+            echo "::warning::TWITCH_BUNDLE_URL is not set, skipping the build"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: free disk space
+        if: steps.secrets.outputs.skip != 'true'
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+
+      - name: download Twitch bundle
+        if: steps.secrets.outputs.skip != 'true'
+        env:
+          TWITCH_BUNDLE_SHA256: ${{ secrets.TWITCH_BUNDLE_SHA256 }}
+        run: |
+          curl -fsSL "$TWITCH_BUNDLE_URL" -o "$RUNNER_TEMP/twitch.zip"
+          if [ -n "$TWITCH_BUNDLE_SHA256" ]; then
+            echo "$TWITCH_BUNDLE_SHA256  $RUNNER_TEMP/twitch.zip" | sha256sum -c -
+          fi
+          # a single apk works too: docker-build.sh picks the mount point from the extension
+          if ! unzip -l "$RUNNER_TEMP/twitch.zip" "*.apk" > /dev/null 2>&1; then
+            mv "$RUNNER_TEMP/twitch.zip" "$RUNNER_TEMP/twitch.apk"
+          fi
+
+      - name: keystore
+        if: steps.secrets.outputs.skip != 'true'
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KSPASS: ${{ secrets.KSPASS }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          if [ -n "$KEYSTORE" ]; then
+            echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/keys/bttv.jks"
+            printf 'KS=/keys/bttv.jks\nKSPASS=%s\n' "$KSPASS" > "$RUNNER_TEMP/keys/keystore.env"
+          else
+            echo "::warning::KEYSTORE is not set, the apk will be debug-signed"
+          fi
+
+      - name: builder image
+        if: steps.secrets.outputs.skip != 'true'
+        run: docker build -t bttv-builder:32.2.0 .
+
+      - name: build
+        if: steps.secrets.outputs.skip != 'true'
+        run: |
+          INPUT=$(ls "$RUNNER_TEMP"/twitch.zip "$RUNNER_TEMP"/twitch.apk 2>/dev/null | head -1)
+          KEYS_DIR="$RUNNER_TEMP/keys" porting/tools/docker-build.sh "$INPUT" "$PWD/dist"
+          rm -rf "$RUNNER_TEMP/keys"
 
       # print checksums so anybody can confirm legitimacy of their apk
       - name: print checksums
-        run: cp dist/twitch.apk bttv.apk && shasum *.apk
+        if: steps.secrets.outputs.skip != 'true'
+        run: cp dist/twitch.apk bttv.apk && sha256sum bttv.apk
 
-      # send to other release job if needed
       - uses: actions/upload-artifact@v4
-        if: ${{ github.event_name != 'pull_request' }}
+        if: steps.secrets.outputs.skip != 'true' && github.event_name != 'pull_request'
         with:
           name: bttv-apk
           path: bttv.apk
-          retention-days: 1
+          retention-days: 7
+
   release:
     needs: build
-    if: github.event_name != 'pull_request'
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
-      - uses: actions/checkout@v2
-      - name: Get CHANGELOG
-        id: changelog
-        run: |
-          echo "RELEASE_BODY<<EOF" > /tmp/bttv &&
-          head -n25 CHANGELOG.md >> /tmp/bttv &&
-          echo "EOF" >> /tmp/bttv &&
-          cat /tmp/bttv >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: bttv-apk
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
+      - name: release notes
+        run: head -n25 CHANGELOG.md > notes.md
+      - name: create draft release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          tag_name: ${{ github.ref }}
-          release_name: Release ${{ github.ref }}
-          body: ${{ steps.changelog.outputs.RELEASE_BODY }}
-          draft: true
-          prerelease: false
-      - id: version_tag
-        run: echo "version_tag=${GITHUB_REF/refs\/tags\//}" >> $GITHUB_OUTPUT
-      - name: upload Release Apk
-        id: upload-release-asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./bttv.apk
-          asset_name: bttv-${{ steps.version_tag.outputs.version_tag }}.apk
-          asset_content_type: application/vnd.android.package-archive
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=${GITHUB_REF#refs/tags/}
+          cp bttv.apk "bttv-$TAG.apk"
+          gh release create "$TAG" "bttv-$TAG.apk" --draft --title "Release $TAG" --notes-file notes.md

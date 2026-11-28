@@ -22,7 +22,7 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | 2. Version cible | **fait** : 32.2.0 (versionCode 3202006, minSdk 32, targetSdk 36) | 19.0.1 et 32.2.0 décompilées avec apktool 3.0.3 (sha256 = release officielle) dans `D:\bttv\work\decompiled\{19.0.1,32.2.0}` via `porting/tools/decompile.sh`. 8/8 et 11/11 APK vérifiés signés Twitch. |
 | 3. Cartographie | **fait pour socle, settings, emotes du chat** ; le reste se cartographie au fil de l'étape 4 | outils `smali_index.py` + `match.py` (propagation par ancres via `mapping.tsv`), détails dans `MAPPING.md` |
 | 4. Port par feature | **en cours** : socle, settings (menu BTTV), emotes du chat portés ; voir le tableau des features | |
-| 5. Ajustements fork | à faire | |
+| 5. Ajustements fork | **en cours** : CI réécrite (`.github/workflows/ci.yml`), README/CHANGELOG/manifest (0.50.0-beta) à jour ; updater désactivé | CI : secrets `TWITCH_BUNDLE_URL` (+ `TWITCH_BUNDLE_SHA256` optionnel), `KEYSTORE` (base64 du PKCS12), `KSPASS` ; Actions à activer sur le fork |
 
 ## Features (étape 4)
 

@@ -1,5 +1,13 @@
 # Changelog
 
+# 0.50.0-beta (unreleased, port in progress)
+- rebase to Twitch v32.2.0 (heavily obfuscated by R8: the mod now keeps readable stubs and renames them at build time, see `mod/twitch/obfuscation.map`)
+- BTTV/FFZ/7TV emotes in the live chat, wide emotes, emote picker, emote autocomplete
+- channel points auto-claim
+- BTTV settings are a dedicated screen (entry "BTTV" in Twitch's settings)
+- not ported yet: badges, emote card, emotes in VODs, split chat, anon chat, sleep timer, deleted messages, updater (disabled)
+- build: apktool 3.0.3, split bundles merged with APKEditor, Docker image refreshed
+
 # 0.43.2-beta - authored by [@Zerwin](https://github.com/Zerwin)
 - fix issue which prevented bttv-settings from being persisted
 - fix broken split chat
