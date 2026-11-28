@@ -28,3 +28,37 @@ Ltv/twitch/android/shared/emotes/utils/AnimatedEmotesUrlUtil$EmoteUrlAnimationSe
     STATIC:Ltv/twitch/android/shared/emotes/utils/AnimatedEmotesUrlUtil$EmoteUrlAnimationSetting; -> STATIC
     DEFAULT:Ltv/twitch/android/shared/emotes/utils/AnimatedEmotesUrlUtil$EmoteUrlAnimationSetting; -> DEFAULT
 Ltv/twitch/android/shared/emotes/utils/AnimatedEmotesUrlUtil$EmoteUrlDetails; -> Ltz0;
+Ltv/twitch/android/models/emotes/EmoteModelAssetType; -> Ltof;
+    ANIMATED:Ltv/twitch/android/models/emotes/EmoteModelAssetType; -> ANIMATED
+    STATIC:Ltv/twitch/android/models/emotes/EmoteModelAssetType; -> STATIC
+Ltv/twitch/android/models/emotes/EmoteModelType; -> Lvof;
+    OTHER:Ltv/twitch/android/models/emotes/EmoteModelType; -> OTHER
+
+# --- emote picker ---
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteUiSet; -> Lhtf;
+    header:Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteHeaderUiModel; -> a
+    emotes:Ljava/util/List; -> b
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteHeaderUiModel; -> Lr2f;
+    getEmotePickerSection()Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection; -> r
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteHeaderUiModel$EmoteHeaderStringResUiModel; -> Llof;
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection; -> Ljqf;
+    ALL:Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection; -> ALL
+    CHANNEL:Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection; -> CHANNEL
+    FREQUENTLY_USED:Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection; -> FREQUENTLY_USED
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteUiModel; -> Lgtf;
+Ltv/twitch/android/shared/emotes/emotepicker/models/ClickedEmote; -> Lnta0;
+Ltv/twitch/android/shared/emotes/emotepicker/models/ClickedEmote$Unlocked; -> Lha7;
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteImageDescriptor; -> Lmof;
+    NONE:Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteImageDescriptor; -> NONE
+Ltv/twitch/android/models/emotes/EmoteModel; -> Lsof;
+Ltv/twitch/android/models/emotes/EmoteModel$Generic; -> Lqof;
+Ltv/twitch/android/shared/emotes/models/EmoteMessageInput; -> Lpof;
+Ltv/twitch/android/shared/emotes/emotepicker/EmotePickerTrackingMetadata; -> Lpqf;
+
+# --- autocomplete ---
+Ltv/twitch/android/models/emotes/EmoteSet; -> Lzrf;
+    getEmotes()Ljava/util/List; -> a
+    getSetId()Ljava/lang/String; -> b
+Ltv/twitch/android/models/emotes/EmoteSet$GenericEmoteSet; -> Lvrf;
+    getEmotes()Ljava/util/List; -> a
+    getSetId()Ljava/lang/String; -> b

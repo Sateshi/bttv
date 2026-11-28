@@ -14,4 +14,19 @@ public class EmotePicker {
             Log.e("LBTTVEmotePicker", "extendlist failed: ", e);
         }
     }
+
+    /**
+     * Twitch 32.2.0: called at the start of the EmotePickerState constructor
+     * (aqf) with its emoteSets; returns the list to store. Must never throw.
+     *
+     * @noinspection unused
+     */
+    public static List<EmoteUiSet> extendSets(List<EmoteUiSet> sets) {
+        try {
+            return bttv.emote.EmotePicker.extendSets(sets);
+        } catch (Throwable e) {
+            Log.e("LBTTVEmotePicker", "extendSets failed: ", e);
+            return sets;
+        }
+    }
 }

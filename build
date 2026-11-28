@@ -36,8 +36,9 @@ if [ -f patches/dex-overflow.txt ]; then
     [ -z "$P" ] && continue
     REL=${P#*/}
     echo "dex overflow: $P -> $OVERFLOW/$REL"
-    mkdir -p "$(dirname "$OVERFLOW/$REL")"
-    mv "$1/$P" "$OVERFLOW/$REL" || exit 1
+    mkdir -p "$OVERFLOW/$REL"
+    # merge (several smali dirs can have e.g. a tv/ tree)
+    cp -a "$1/$P/." "$OVERFLOW/$REL/" && rm -rf "$1/$P" || exit 1
   done || exit 1
 fi
 

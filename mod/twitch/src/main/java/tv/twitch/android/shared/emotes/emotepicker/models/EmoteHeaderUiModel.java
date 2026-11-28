@@ -47,6 +47,11 @@ public abstract class EmoteHeaderUiModel {
             return false;
         }
 
+        /** Twitch 32.x */
+        public EmoteHeaderStringResUiModel(int title, boolean isTopBorderVisible, EmotePickerSection emotePickerSection) {
+            super(null);
+        }
+
         public EmoteHeaderStringResUiModel(int title, boolean isTopBorderVisible, EmotePickerSection emotePickerSection,
                 boolean isProfileUrlVisible) {
             super(null);

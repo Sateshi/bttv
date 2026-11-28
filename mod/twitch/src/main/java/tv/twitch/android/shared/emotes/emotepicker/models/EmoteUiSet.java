@@ -7,6 +7,10 @@ package tv.twitch.android.shared.emotes.emotepicker.models;
 import java.util.List;
 
 public class EmoteUiSet {
+    // Twitch 32.x has no getters any more, only these (renamed) fields
+    public final EmoteHeaderUiModel header = null;
+    public final List<EmoteUiModel> emotes = null;
+
     public EmoteUiSet(EmoteHeaderUiModel header, List<EmoteUiModel> emotes) {
     }
 

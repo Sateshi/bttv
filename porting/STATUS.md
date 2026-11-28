@@ -32,9 +32,11 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | Settings : entrée « BTTV » (écran V1 forcé) → activité BTTV du mod | porté | `patches/settings/` |
 | Emotes BTTV/FFZ/7TV dans le chat live (+ emotes larges) | porté | `patches/emotes/` |
 | Highlights / blocklist (mots-clés) | côté mod actif via le Tokenizer ; rendu du highlight à vérifier | — |
-| Badges BTTV/FFZ | à porter (`ChatMessageDelegate`, `ChatBadgeProvider`) | legacy |
-| Emote picker, autocomplete, carte d'emote | à porter | legacy `picker/`, `emotecard/` |
-| Auto-claim des points | à porter (bouton réécrit, à investiguer) | legacy `autoredeem/` |
+| Emote picker (sets BTTV/FFZ/7TV chaîne + globaux) | porté, à tester | `patches/picker/EmotePickerState.aqf…` |
+| Autocomplétion des emotes dans la saisie | porté, à tester | `patches/picker/EmoteAutoCompleteMapProvider.tce…` |
+| Auto-claim des points (bonus) | porté, à tester (le bouton est resté en vues classiques : `v99`) | `patches/autoredeem/` |
+| Badges BTTV/FFZ | à porter : `ChatBadgeProvider.getChatBadgeImageUrl` introuvable pour l'instant (fusionné/réécrit) ; `MessageBadge` gardé, `ChatUserInfo` = `vr6` | legacy |
+| Carte d'emote (emote card) | à porter (`EmoteApiImpl` renvoie un `Single` RxJava, obfusqué) | legacy `emotecard/` |
 | Emotes en VOD (chomments), split chat, anon chat, sleep timer, messages supprimés, bits, subs, watch parties, devtools, bottom sheet chat, stream settings, Glide webp/svg | à porter | `porting/legacy-patches/19.0.1/` |
 | Updater | **désactivé** (pointe encore sur upstream) — étape 5 | — |
 
@@ -45,7 +47,7 @@ Les patches 19.0.1 non portés sont dans `porting/legacy-patches/19.0.1/` (réf�
 - Le Java du mod garde les **stubs lisibles** (`mod/twitch`, ex. `tv.twitch.chat.library.model.ChatMessageInfo`). Après compilation, `buildsource` lance `mod/tools/remap.py` avec **`mod/twitch/obfuscation.map`** qui renomme dans le smali du mod les classes/membres vers les noms R8 de la version cible (`ChatMessageInfo` → `u46`, `tokens` → `e`). Une nouvelle version de Twitch = un nouveau `obfuscation.map` (+ patches) ; le Java bouge peu. Les membres non mappés d'une classe renommée sont signalés au build (`remap: WARNING`).
 - Le mod n'utilise plus les librairies de l'hôte qui sont obfusquées (OkHttp, RxJava, Glide, appcompat) : réseau en `HttpURLConnection`, settings en activité framework.
 - Les patches smali qui appellent le mod utilisent directement les noms obfusqués (`Lbttv/Tokenizer;->retokenizeChatMessageInfo(Lu46;)V`).
-- `smali_classes5` est plein (limite 64K références d'un dex) : `patches/dex-overflow.txt` liste ce que `./build` déplace dans un dex supplémentaire. Le mod va dans le premier `smali_classesN` libre (créé par `./disassemble`).
+- `smali_classes4` et `smali_classes5` sont pleins (limite 64K références d'un dex) : `patches/dex-overflow.txt` liste ce que `./build` déplace dans un dex supplémentaire. Le mod va dans le premier `smali_classesN` libre (créé par `./disassemble`).
 
 ## Espace de travail des patches
 
