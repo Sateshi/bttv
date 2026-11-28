@@ -18,11 +18,45 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | Étape | État | Note |
 |---|---|---|
 | 0. Fork + prise en main | fait | fork https://github.com/Sateshi/bttv, branche `port/32.2.0` poussée. |
-| 1. Baseline 19.0.1 | à faire | APK 19.0.1 manquant (à fournir par l'utilisateur). Pas de JDK local → build via Docker. |
+| 1. Baseline 19.0.1 | build OK, **test sur tablette à faire** | bundle apkmirror 19.0.1 (8 APK vérifiés signés Twitch). 82/82 patches appliqués. APK : `D:\bttv\work\baseline\dist\twitch.apk` (package `tv.twitch.bttvandroid.app`, 0.43.2-beta, versionCode 1208000338, signé avec la clé stable, SHA-256 cert `f5998368…faf741`). |
 | 2. Version cible | choisie : 32.2.0 | bundle déjà présent. |
 | 3. Cartographie | à faire | |
 | 4. Port par feature | à faire | |
 | 5. Ajustements fork | à faire | |
+
+## Build local (une commande)
+
+```bash
+# une fois : construire l'image
+docker build -t bttv-builder:baseline .
+# build : bundle .zip/.apkm ou .apk → <out>/twitch.apk
+porting/tools/docker-build.sh ../tv.twitch.android.app_19.0.1-…zip ../work/baseline/dist
+```
+
+- Clé de signature stable : `D:\bttv\keys\bttv.jks` (alias `bttv-android`, PKCS12), mot de passe dans `D:\bttv\keys\keystore.env`. **Hors repo, à sauvegarder** : la perdre oblige à désinstaller l'app (et ses données) pour installer une nouvelle version.
+- Caches Docker (volumes nommés) : `bttv-cache-<hash>` (APK désassemblé), `bttv-gradle-caches`, `bttv-gradle-wrapper`.
+
+## Toolchain (image `bttv-builder`)
+
+| Outil | Upstream | Maintenant | Pourquoi |
+|---|---|---|---|
+| Image de base | debian:buster + openjdk-11 | eclipse-temurin:11-jdk-jammy | buster EOL ; JDK 11 requis par Gradle 7.2 / AGP 4.1.3 |
+| cmdline-tools | 6858069 | 6858069 | dernière version compatible JDK 11 |
+| build-tools | 30.0.0 (+30.0.3 auto) | 30.0.3 + android-30 préinstallés | ce que demande `mod/*/build.gradle` |
+| apktool | 2.9.3 | 2.9.3 | le smali produit doit correspondre aux patches |
+| uber-apk-signer | 1.2.1 | 1.3.0 | même CLI, apksigner plus récent |
+| baksmali | 2.4.0 | 2.4.0 | |
+| build-companion | 5.2.0 | 5.2.0 | |
+
+Téléchargements des jars via curl (Bitbucket refuse wget).
+
+Corrections nécessaires pour la baseline (bundle apkmirror au lieu de l'APK upstream) dans `disassemble` :
+- retirer `xmlns:n1=".../apk/distribution"`, `n1:requiredSplitTypes` et `n1:splitTypes` du manifest (sinon le patch du manifest échoue, et Android exigerait des splits) ;
+- retirer `android:isSplitRequired="true"` **avec** son espace (sinon double espace → le patch du manifest échoue).
+
+`docker-build.sh` monte les scripts du repo dans le conteneur : une modif de `disassemble`/`build`/… ne demande pas de reconstruire l'image. **Après une modif de `disassemble`, supprimer le volume `bttv-cache-*`** (le cache est indexé sur le hash des APK seulement).
+
+Le package du mod est `tv.twitch.bttvandroid.app` : il s'installe à côté de l'app Twitch officielle. Si une ancienne release upstream de bttv est installée, elle est signée avec une autre clé → la désinstaller d'abord.
 
 ## Constats de l'étape 0
 
@@ -36,4 +70,5 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 
 ## Prochaine action
 
-1. Utilisateur : fournir l'APK/bundle Twitch 19.0.1 pour la baseline.
+1. Utilisateur : installer `D:\bttv\work\baseline\dist\twitch.apk` sur la tablette et confirmer que ça marche (emotes BTTV dans le chat, menu BTTV dans les settings).
+2. Étape 2 : décompiler 19.0.1 et 32.2.0 avec la même version d'apktool dans `D:\bttv\work\{old,new}` (hors repo).

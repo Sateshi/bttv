@@ -126,8 +126,11 @@ fi
 # fix apktool's &ltannotation bug
 sed -i 's/&lt;annotation/<annotation/g; s/&lt;\/annotation/<\/annotation/g' .tmp/base/res/values*/plurals.xml
 
-# remove android:isSplitRequired="true"
-sed -i 's/android:isSplitRequired="true"//' .tmp/base/AndroidManifest.xml
+# remove android:isSplitRequired="true" (with its leading space, the patches expect single spaces)
+sed -i 's/ android:isSplitRequired="true"//' .tmp/base/AndroidManifest.xml
+
+# remove split type requirements (apkmirror/Play bundles): a merged apk must not ask for splits
+sed -i -E 's# xmlns:[a-z0-9]+="http://schemas.android.com/apk/distribution"##; s# [a-z0-9]+:(requiredSplitTypes|splitTypes)="[^"]*"##g' .tmp/base/AndroidManifest.xml
 
 # remove vending data
 sed -i '/android:name="com.android.dynamic.apk.fused.modules"/d' .tmp/base/AndroidManifest.xml

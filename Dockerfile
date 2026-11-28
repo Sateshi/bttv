@@ -1,71 +1,69 @@
-FROM debian:buster
+# bttv-android builder
+#
+# Toolchain refreshed in 2026 (debian:buster is EOL), with the tool versions the
+# 19.0.1 patches were generated against kept pinned:
+#   - apktool 2.9.3: the smali it produces must match what the patches expect
+#   - JDK 11: required by Gradle 7.2 / Android Gradle Plugin 4.1.3 (mod/)
+#   - build-tools 30.0.3 + android-30: what mod/*/build.gradle asks for (still ships dx)
+#   - baksmali 2.4.0, build-companion 5.2.0
+# Upgrade these together with the port to a newer Twitch version, not separately.
 
-RUN apt update
-RUN apt install openjdk-11-jdk-headless git wget zip rsync jq --yes
+FROM eclipse-temurin:11-jdk-jammy
 
-# build tools
+RUN apt-get update && \
+    apt-get install --yes --no-install-recommends git wget curl unzip zip rsync jq ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt
 
-RUN wget https://dl.google.com/android/repository/commandlinetools-linux-6858069_latest.zip
+#
+# Android SDK (build tools + platform used by mod/)
+#
+ARG CMDLINE_TOOLS_VERSION=6858069
+ENV ANDROID_SDK_ROOT=/opt/android-sdk-linux \
+    ANDROID_HOME=/opt/android-sdk-linux \
+    ANDROID_SDK=/opt/android-sdk-linux
 
-RUN unzip commandlinetools-linux-6858069_latest.zip
-RUN rm commandlinetools-linux-6858069_latest.zip
-
-ENV ANDROID_SDK_HOME /opt/android-sdk-linux
-ENV ANDROID_SDK_ROOT /opt/android-sdk-linux
-ENV ANDROID_HOME /opt/android-sdk-linux
-ENV ANDROID_SDK /opt/android-sdk-linux
-
-RUN echo "y\n" | cmdline-tools/bin/sdkmanager --sdk_root=/opt/android-sdk-linux "build-tools;30.0.0"
-
-# apktool
-
-RUN wget https://github.com/iBotPeaches/Apktool/releases/download/v2.9.3/apktool_2.9.3.jar
-
-ENV APKTOOL_PATH /opt/apktool_2.9.3.jar
-
-# uber apk signer
-
-RUN wget https://github.com/patrickfav/uber-apk-signer/releases/download/v1.2.1/uber-apk-signer-1.2.1.jar
-
-ENV UBER_APK_SIGNER_PATH /opt/uber-apk-signer-1.2.1.jar
-
-# baksmali
-
-RUN wget https://bitbucket.org/JesusFreke/smali/downloads/baksmali-2.4.0.jar
-
-ENV BAKSMALI_PATH /opt/baksmali-2.4.0.jar
-
-# build-companion
-
-RUN wget https://github.com/bttv-android/build-companion/releases/download/v5.2.0/build-companion
-RUN shasum build-companion
-RUN chmod +x build-companion
-ENV BUILD_COMPANION /opt/build-companion
+RUN wget -q https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS_VERSION}_latest.zip && \
+    unzip -q commandlinetools-linux-${CMDLINE_TOOLS_VERSION}_latest.zip && \
+    rm commandlinetools-linux-${CMDLINE_TOOLS_VERSION}_latest.zip && \
+    yes | cmdline-tools/bin/sdkmanager --sdk_root=${ANDROID_SDK_ROOT} --licenses > /dev/null && \
+    cmdline-tools/bin/sdkmanager --sdk_root=${ANDROID_SDK_ROOT} "build-tools;30.0.3" "platforms;android-30" > /dev/null
 
 #
-# Cleanup
+# Jar tools
 #
+ARG APKTOOL_VERSION=2.9.3
+ARG UBER_APK_SIGNER_VERSION=1.3.0
+ARG BAKSMALI_VERSION=2.4.0
+ARG BUILD_COMPANION_VERSION=5.2.0
 
-RUN apt remove wget --yes && \
-    apt autoremove --yes && \
-    apt clean --yes
+RUN curl -fsSLO https://github.com/iBotPeaches/Apktool/releases/download/v${APKTOOL_VERSION}/apktool_${APKTOOL_VERSION}.jar && \
+    curl -fsSLO https://github.com/patrickfav/uber-apk-signer/releases/download/v${UBER_APK_SIGNER_VERSION}/uber-apk-signer-${UBER_APK_SIGNER_VERSION}.jar && \
+    curl -fsSLO https://bitbucket.org/JesusFreke/smali/downloads/baksmali-${BAKSMALI_VERSION}.jar && \
+    curl -fsSL -o build-companion https://github.com/bttv-android/build-companion/releases/download/v${BUILD_COMPANION_VERSION}/build-companion && \
+    chmod +x build-companion && \
+    sha256sum *.jar build-companion
+
+ENV APKTOOL_PATH=/opt/apktool_${APKTOOL_VERSION}.jar \
+    UBER_APK_SIGNER_PATH=/opt/uber-apk-signer-${UBER_APK_SIGNER_VERSION}.jar \
+    BAKSMALI_PATH=/opt/baksmali-${BAKSMALI_VERSION}.jar \
+    BUILD_COMPANION=/opt/build-companion
 
 #
-# Git
+# Git (used by disassemble / patch to track the "base" tag)
 #
-
-RUN git config --global user.email "you@example.com" && \
-    git config --global user.name "Your Name"
+RUN git config --global user.email "builder@bttv.local" && \
+    git config --global user.name "bttv builder" && \
+    git config --global init.defaultBranch master && \
+    git config --global core.autocrlf false
 
 #
 # Environment
 #
-
 WORKDIR /usr/build
 
-ENV DOCKER true
+ENV DOCKER=true
 RUN mkdir dist
 
 # disable long-lived gradle daemon (so we do not cache lock files)
@@ -74,7 +72,6 @@ RUN mkdir -p ~/.gradle && echo "org.gradle.daemon=false" >> ~/.gradle/gradle.pro
 #
 # Repo
 #
-
 COPY disassemble disassemble
 COPY build build
 COPY buildsource buildsource
