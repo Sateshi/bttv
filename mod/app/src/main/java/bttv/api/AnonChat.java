@@ -2,36 +2,44 @@ package bttv.api;
 
 import android.util.Log;
 
-import tv.twitch.android.shared.chat.ChatViewPresenter;
+import tv.twitch.android.shared.chat.irc.ChatIrcClient;
+import tv.twitch.android.shared.chat.irc.LoggedInUser;
 
+/** Twitch 32.2.0 hooks of the anonymous chat. Never throw. */
 public class AnonChat {
     private static final String TAG = "LBTTVAnonChat";
 
-    // called in ChatViewPresenter.<init>
-    public static void setChatViewPresenter(ChatViewPresenter chatViewPresenter) {
+    /**
+     * Start of ChatIrcClient.setActiveUser (sp5.m): returns the user the chat
+     * should connect with (the anonymous one while anon chat is enabled).
+     *
+     * @noinspection unused
+     */
+    public static LoggedInUser onSetActiveUser(ChatIrcClient client, LoggedInUser user) {
         try {
-            Log.d(TAG, "setChatViewPresenter: " + chatViewPresenter.toString());
-            bttv.AnonChat.setChatViewPresenter(chatViewPresenter);
+            return bttv.AnonChat.onSetActiveUser(client, user);
         } catch (Throwable t) {
-            Log.e(TAG, "setChatViewPresenter: ", t);
+            Log.e(TAG, "onSetActiveUser: ", t);
+            return user;
         }
     }
 
-    // called in ChatConnectionController.connect()
-    public static int getViewerId(int viewerId) {
+    /** settings: anon chat toggled */
+    public static void reconnect(boolean asAnon) {
         try {
-            Log.d(TAG, "getViewerId: " + viewerId);
-            int id = bttv.AnonChat.getViewerId(viewerId);
-            bttv.AnonChat.isAnonRightNow = (id == bttv.AnonChat.ANON_VIEWER_ID);
-            return id;
+            bttv.AnonChat.reconnect(asAnon);
         } catch (Throwable t) {
-            Log.e(TAG, "getViewerId: ", t);
-            return viewerId;
+            Log.e(TAG, "reconnect: ", t);
         }
     }
 
-    // called in ChatMessageInputDelegate.State.isVisible()
-    public static boolean negAnonChatOr(boolean or) {
-        return !bttv.AnonChat.isAnonRightNow && or;
+    /**
+     * Constructors of the message input states (kop, mnp): isVisible. The input
+     * is hidden while the chat is anonymous (the server ignores what it sends).
+     *
+     * @noinspection unused
+     */
+    public static boolean isInputVisible(boolean visible) {
+        return visible && !bttv.AnonChat.isAnonRightNow;
     }
 }

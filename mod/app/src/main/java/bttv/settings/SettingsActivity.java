@@ -116,8 +116,12 @@ public class SettingsActivity extends Activity {
         sw.setText(text(entry.primaryTextResource));
         sw.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         sw.setChecked(entry.get(this).get());
-        sw.setOnCheckedChangeListener((button, checked) ->
-                entry.set(this, new UserPreferences.Entry.BoolValue(checked)));
+        sw.setOnCheckedChangeListener((button, checked) -> {
+            entry.set(this, new UserPreferences.Entry.BoolValue(checked));
+            if (entry == Settings.AnonChatEnabled.entry) {
+                bttv.api.AnonChat.reconnect(checked); // switch the open chat right away
+            }
+        });
         return withSecondary(sw, entry.secondaryTextResource);
     }
 

@@ -192,3 +192,10 @@ OkHttp, RxJava (`io.reactivex.Single`…), Glide, appcompat, `androidx.core.util
 - `StringResource` : `tv/twitch/android/core/strings/e` (Companion), `c(String)` = depuis un texte, `d(int, Object[])` = depuis une ressource.
 - Clic : span `t76` (`ClickableSpan`, cas 1 → `EmoteClickEvent` `y06`) posé par `u76.d` (contenu d'emote `gpp`, `a` = id, `b` = texte) ; `o450` → `OpenEmoteCard` `pp70` ; `xl70`/`kq5`/`n96` ouvrent `k6r` (EmoteCardDialog).
 - MovementMethod du chat : `pdo` (GestureDetector + `LinkMovementMethod`) posé par `r86`.
+
+## Chat anonyme (32.2.0)
+
+- Plus de SDK natif (`tv.twitch.android.sdk.ChatController`) : client IRC sur WebSocket en Kotlin. `sp5` = client (champ `B` = utilisateur actif, `m(s8o)` = setActiveUser : quitte les salons, change les identifiants `pbm.h`, reconnecte), `pbm` = connexion (envoie `PASS oauth:<token>` ou `PASS listen`, puis `NICK`), `kbm` = UserCredentials(nickname, oauthToken), `fx5` = URL `wss://irc-ws.chat.twitch.tv`.
+- `s8o` = LoggedInUser(userId `a`, displayName `b`, username `c`, oauthToken `d`) ; `igr.d()` = utilisateur anonyme (`"0"`, `justinfan<n>`, sans token), utilisé par le constructeur de `sp5`.
+- Appelants de `sp5.m` : `xbo`, `no5` (connexion du compte).
+- États de la zone de saisie : `kop` et `mnp` (`State(isVisible=, inputHint=, isMessageInputEnabled=…)`, `a` = isVisible, 1er paramètre du constructeur).

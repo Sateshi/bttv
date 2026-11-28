@@ -91,3 +91,14 @@ Ltv/twitch/android/models/emotes/EmoteCardType; -> Lfwe;
 Ltv/twitch/android/models/emotes/EmoteCardType$GenericEmoteCardType; -> Lonf;
 Ltv/twitch/android/models/emotes/EmoteCardType$GenericEmoteCardType$Global; -> Lknf;
     INSTANCE:Ltv/twitch/android/models/emotes/EmoteCardType$GenericEmoteCardType$Global; -> a
+
+# --- anon chat (IRC client) ---
+Ltv/twitch/android/shared/chat/irc/ChatIrcClient; -> Lsp5;
+    setActiveUser(Ltv/twitch/android/shared/chat/irc/LoggedInUser;)V -> m
+Ltv/twitch/android/shared/chat/irc/LoggedInUser; -> Ls8o;
+    userId:Ljava/lang/String; -> a
+    displayName:Ljava/lang/String; -> b
+    username:Ljava/lang/String; -> c
+    oauthToken:Ljava/lang/String; -> d
+Ltv/twitch/android/shared/chat/irc/AnonymousUsers; -> Ligr;
+    anonymousUser()Ltv/twitch/android/shared/chat/irc/LoggedInUser; -> d
