@@ -1,0 +1,27 @@
+diff --git a/smali_classes5/pio.smali b/smali_classes5/pio.smali
+--- a/smali_classes5/pio.smali
++++ b/smali_classes5/pio.smali
+@@ -322,6 +322,23 @@
+     .line 34
+     invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+ 
++    # BTTV
++    #  "BTTV" entry without destination, its click is caught in lm2.E (SubMenu click listener)
++    new-instance v1, Lzf20;
++
++    const-string v2, "BTTV"
++
++    const-string v4, "Emotes, highlights, chat"
++
++    const/4 v5, 0x0
++
++    invoke-direct {v1, v2, v4, v5, v6}, Lzf20;-><init>(Ljava/lang/String;Ljava/lang/String;Lkhz;I)V
++
++    invoke-static {v1}, Lbttv/settings/SettingsMenu;->setEntry(Ljava/lang/Object;)V
++
++    invoke-virtual {v0, v1}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
++    # /BTTV
++
+     .line 35
+     .line 36
+     .line 37

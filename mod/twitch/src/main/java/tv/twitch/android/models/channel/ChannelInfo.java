@@ -1,5 +1,11 @@
 package tv.twitch.android.models.channel;
 
+import tv.twitch.android.models.Tuid;
+
 public interface ChannelInfo {
-    int getId();
+    Tuid getTuid();
+
+    String getName();
+
+    String getDisplayName();
 }

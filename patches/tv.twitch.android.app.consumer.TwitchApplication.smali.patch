@@ -1,0 +1,14 @@
+diff --git a/smali_classes2/tv/twitch/android/app/consumer/TwitchApplication.smali b/smali_classes2/tv/twitch/android/app/consumer/TwitchApplication.smali
+--- a/smali_classes2/tv/twitch/android/app/consumer/TwitchApplication.smali
++++ b/smali_classes2/tv/twitch/android/app/consumer/TwitchApplication.smali
+@@ -432,6 +432,10 @@
+     .line 1
+     move-object/from16 v1, p0
+ 
++    # BTTV
++    invoke-static {v1}, Lbttv/Data;->setContext(Landroid/content/Context;)V
++    # /BTTV
++
+     .line 2
+     .line 3
+     iget-object v0, v1, Ltv/twitch/android/app/consumer/TwitchApplication;->f:Lac30;

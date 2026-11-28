@@ -19,10 +19,7 @@ import bttv.Network;
 import bttv.Res;
 import bttv.ResUtil;
 import bttv.settings.Settings;
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.Response;
-import okhttp3.ResponseBody;
+import bttv.Network;
 import tv.twitch.android.feature.viewer.main.navigation.PersistentBannerPresenter;
 import tv.twitch.android.feature.viewer.main.navigation.PersistentBannerPresenter.PersistentBannerPresenterListener;
 
@@ -45,17 +42,16 @@ public class Updater {
             return;
         }
         Log.d("LBTTVUpdated", "Checking for updates...");
-        Network.get(GH_API_HOST + "/repos/bttv-android/bttv/releases/latest", new Callback() {
+        Network.get(GH_API_HOST + "/repos/bttv-android/bttv/releases/latest", new Network.Callback() {
             @Override
-            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+            public void onFailure(@NonNull IOException e) {
                 Log.e("LBTTVNetworkFail", "Update Call failed", e);
-                Log.e("LBTTVNetworkFail", call.toString());
                 listener.onError(e);
             }
 
             @Override
-            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-                try (ResponseBody responseBody = response.body()) {
+            public void onResponse(@NonNull Network.Response response) throws IOException {
+                try (Network.Response responseBody = response.body()) {
                     if (!response.isSuccessful())
                         throw new IOException("Unexpected code " + response);
 

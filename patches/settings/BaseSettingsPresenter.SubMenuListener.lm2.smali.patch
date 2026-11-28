@@ -1,0 +1,28 @@
+diff --git a/smali_classes5/lm2.smali b/smali_classes5/lm2.smali
+--- a/smali_classes5/lm2.smali
++++ b/smali_classes5/lm2.smali
+@@ -56,6 +56,24 @@
+ 
+     .line 7
+     :pswitch_0
++    # BTTV
++    iget-object v0, p0, Llm2;->b:Ljava/lang/Object;
++
++    check-cast v0, Lmm2;
++
++    iget-object v0, v0, Lmm2;->f:Landroidx/fragment/app/s;
++
++    invoke-static {v0, p1}, Lbttv/settings/SettingsMenu;->onSubMenuClicked(Landroid/content/Context;Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-eqz v0, :bttv_not_bttv
++
++    return-void
++
++    :bttv_not_bttv
++    # /BTTV
++
+     iget-object p1, p1, Lzf20;->f:Lkhz;
+ 
+     .line 8

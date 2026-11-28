@@ -8,6 +8,8 @@ import java.util.HashMap;
 
 import bttv.emote.Emotes;
 import bttv.updater.UpdaterJobService;
+import tv.twitch.android.models.Tuid;
+import tv.twitch.android.models.channel.ChannelInfo;
 import tv.twitch.android.models.channel.ChannelModel;
 import tv.twitch.android.models.streams.StreamModel;
 
@@ -57,10 +59,38 @@ public class Data {
         setCurrentBroadcasterId(stream.getChannelId());
     }
 
+    /** Called when the chat binds to a channel (ChatViewPresenter.setChannel). */
+    public static void setCurrentBroadcasterId(ChannelInfo channel) {
+        try {
+            if (channel == null) {
+                return;
+            }
+            setCurrentBroadcasterId(channel.getTuid());
+            if (channel.getDisplayName() != null) {
+                setCurrentBroadcasterName(channel.getDisplayName());
+            }
+        } catch (Throwable t) {
+            Log.e("LBTTVSetBroadcasterId", "setCurrentBroadcasterId(ChannelInfo) failed", t);
+        }
+    }
+
+    public static void setCurrentBroadcasterId(Tuid tuid) {
+        if (tuid == null) {
+            return;
+        }
+        try {
+            setCurrentBroadcasterId(Integer.parseInt(tuid.toString()));
+        } catch (NumberFormatException e) {
+            Log.w("LBTTVSetBroadcasterId", "not a numeric channel id: " + tuid);
+        }
+    }
+
     public static void setContext(Context ctx) {
         Data.ctx = ctx;
         Log.i("LBTTVDataSetContext", "context now is " + ((Data.ctx == null) ? "null" : "not null"));
-        UpdaterJobService.schedule(ctx);
+        // Updater disabled for the 32.2.0 port: it still points to the upstream
+        // releases (bttv-android/bttv), see porting/STATUS.md step 5.
+        // UpdaterJobService.schedule(ctx);
         Badges.getBadges();
     }
 }

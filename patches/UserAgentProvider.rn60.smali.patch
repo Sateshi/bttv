@@ -1,0 +1,15 @@
+diff --git a/smali_classes2/rn60.smali b/smali_classes2/rn60.smali
+--- a/smali_classes2/rn60.smali
++++ b/smali_classes2/rn60.smali
+@@ -47,6 +47,11 @@
+     .line 20
+     move-result-object p1
+ 
++    # BTTV
++    #  Twitch rejects (or degrades) clients with an unknown package name in the User-Agent
++    const-string p1, "tv.twitch.android.app"
++    # /BTTV
++
+     .line 21
+     check-cast p2, Lo950;
+ 
