@@ -199,3 +199,8 @@ OkHttp, RxJava (`io.reactivex.Single`…), Glide, appcompat, `androidx.core.util
 - `s8o` = LoggedInUser(userId `a`, displayName `b`, username `c`, oauthToken `d`) ; `igr.d()` = utilisateur anonyme (`"0"`, `justinfan<n>`, sans token), utilisé par le constructeur de `sp5`.
 - Appelants de `sp5.m` : `xbo`, `no5` (connexion du compte).
 - États de la zone de saisie : `kop` et `mnp` (`State(isVisible=, inputHint=, isMessageInputEnabled=…)`, `a` = isVisible, 1er paramètre du constructeur).
+
+## Minuterie de sommeil (32.2.0)
+
+- Contrôles du lecteur : `RxBottomPlayerControlOverlayViewDelegate` = `z840` (layout `bottom_player_overlay_controls`, racine `bottom_overlay_controls` 0x7f0b02d3, trouvée via `ti70.e(id, view)`), `BottomPlayerControlOverlayViewDelegate` = `r83` (constructeur Context + View, layout `bottom_player_control_overlay_widget`).
+- Minuterie native de Twitch : `com.twitchrn.player.TwitchSleepTimerModule` + bundle web `sleep-timer-bottom-sheet` (partie React Native), sans lien avec ces contrôles.

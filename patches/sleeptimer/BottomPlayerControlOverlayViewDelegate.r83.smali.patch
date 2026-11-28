@@ -1,0 +1,15 @@
+diff --git a/smali_classes5/r83.smali b/smali_classes5/r83.smali
+--- a/smali_classes5/r83.smali
++++ b/smali_classes5/r83.smali
+@@ -42,6 +42,11 @@
+     .line 1
+     invoke-direct {p0, p1, p2}, Ltv/twitch/android/core/mvp/viewdelegate/BaseViewDelegate;-><init>(Landroid/content/Context;Landroid/view/View;)V
+ 
++    # BTTV
++    #  sleep timer button of the player controls (VOD / widget layout)
++    invoke-static {p2}, Lbttv/api/SleepTimer;->onInit(Landroid/view/View;)V
++    # /BTTV
++
+     .line 2
+     .line 3
+     .line 4
