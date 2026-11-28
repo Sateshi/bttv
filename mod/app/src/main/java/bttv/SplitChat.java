@@ -1,148 +1,115 @@
 package bttv;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
-import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.LinearLayout;
 
-import androidx.recyclerview.widget.RecyclerView;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import bttv.settings.Settings;
-import tv.twitch.android.app.core.ThemeManager;
-import tv.twitch.android.shared.chat.adapter.item.ChatMessageViewHolder;
-import tv.twitch.android.shared.chat.chomments.ChommentRecyclerItem.ChommentItemViewHolder;
-import tv.twitch.android.shared.chat.messagefactory.adapteritem.UserNoticeRecyclerItem.UserNoticeViewHolder;
+import tv.twitch.android.core.adapters.RecyclerAdapterItemLocator;
 
+/**
+ * Split chat: every other chat message gets a slightly different background.
+ *
+ * Twitch 32.2.0: called at the end of the generic onBindViewHolder of Twitch's
+ * adapters (r4.m / s4.m), so it sees every list of the app. Only views whose
+ * root is chat_message_container (layout chat_message_item: live chat
+ * messages) are touched.
+ *
+ * The chat buffer drops its oldest messages, so the adapter position of a
+ * message changes over time and its parity can't be used. Instead each item
+ * remembers whether it is tinted, and a new item takes the opposite of the
+ * item above it (or below it, when scrolling up into older messages).
+ */
 public class SplitChat {
-    private final static String TAG = "LBTTVSplitChat";
+    private static final String TAG = "LBTTVSplitChat";
 
-    /**
-     * The Buffer backing the Chat has a fixed Capacity and is cleared when it overflows;
-     * Old messages get removed. This means we can't rely on the position parameter in
-     * onBindViewHolder() to determine the background color:
-     *
-     * Example:
-     *   Capacity is 3.
-     *   1 new message arrive:
-     * - Old Message | bound with position 0 (even) (will be removed)
-     * - Old Message | bound with position 1 (odd)
-     * - Old Message | bound with position 2 (even)
-     * - New Message | binding with position 2 (even)
-     *
-     * So now two even elements are next to each other.
-     *
-     * To counter this we continue to count the "absolute" position by keeping track of the
-     * total removed messages.
-     *
-     * totalPosition = positionInAdapter + totalRemovedMessages
-     */
-    private static int totalRemovedMessages = 0;
+    private static final int TINT_DARK = 0x14FFFFFF;  // white, 8 %
+    private static final int TINT_LIGHT = 0x14000000; // black, 8 %
 
-    public static void setBackgroundColor(int position, RecyclerView.ViewHolder viewHolder) {
+    private static final Map<Object, Boolean> tinted = new WeakHashMap<>();
+    private static int containerId = 0;
+
+    public static void onBind(Object adapter, int position, View itemView) {
+        if (itemView == null) {
+            return;
+        }
+        Context context = itemView.getContext();
+        if (containerId == 0) {
+            containerId = ResUtil.getResourceId(context, "chat_message_container", "id");
+        }
+        if (containerId == 0 || itemView.getId() != containerId) {
+            return;
+        }
         if (!ResUtil.getBooleanFromSettings(Settings.SplitChatEnabled)) {
+            reset(itemView);
+            return;
+        }
+        Drawable bg = itemView.getBackground();
+        if (bg != null && !isOurs(bg)) {
+            // Twitch gave this message its own background (mention, highlight...)
             return;
         }
 
-        // TwitchAdapter is used all over the place,
-        // so make sure not to do anything when
-        // not a ViewHolder used in Chat
-        if (
-            !(viewHolder instanceof ChatMessageViewHolder)
-            && !(viewHolder instanceof ChommentItemViewHolder)
-            && !(viewHolder instanceof UserNoticeViewHolder)
-        ) {
-            Log.i(TAG, "viewHolder is not known: " + viewHolder.toString());
-            return;
-        }
-        View view = viewHolder.itemView;
-        Context context = view.getContext();
-
-        // make sure we only change chat message items,
-        // which are LinearLayouts with chat_message_item children.
-        // Anything else is ignored.
-        int chatMessageItemResId = ResUtil.getResourceId(context, "chat_message_item", "id");
-        int chommentRootViewResId = ResUtil.getResourceId(context, "chomment_root_view", "id");
-        if(view instanceof LinearLayout) {
-            Log.d(TAG, "view is LinearLayout: " + view.toString());
-            LinearLayout linearLayout = (LinearLayout) view;
-            for (int j = 0; j < linearLayout.getChildCount(); j++) {
-                View nestedChild = linearLayout.getChildAt(j);
-                if (nestedChild.getId() == chatMessageItemResId) {
-                    Log.d(TAG, "found chat_message_item: " + nestedChild.toString());
-                    view = nestedChild;
-                    // Increase width of linearLayout to match parent to color the whole item
-                    linearLayout.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-                    break;
-                }
+        boolean tint;
+        synchronized (tinted) {
+            Object item = itemAt(adapter, position);
+            if (item == null) {
+                return;
             }
-        }
-        boolean hasChatMessageId = view.getId() == chatMessageItemResId;
-        boolean hasChommentRootId = view.getId() == chommentRootViewResId;
-
-        if (!(hasChatMessageId || hasChommentRootId)) {
-            Log.d(TAG, "view skipped, as it's not a chat message or chomment, " + viewHolder.toString() + " ID: " + view.getId() + " View: " + view.toString() + " Expected ID: " + chatMessageItemResId + " or " + chommentRootViewResId);
-            reset(view);
-            return;
-        }
-
-        int color = ThemeManager.Companion.isNightModeEnabled(context)
-                ? ResUtil.getColorValue("material_grey_900")
-                : ResUtil.getColorValue("material_grey_300");
-
-        boolean doChange = shouldTintBG(position);
-
-        // for some reason we can't set the background for the whole view for Chomments (VODs)
-        // so we just highlight the TextView (first child)
-        if (hasChommentRootId) {
-            LinearLayout linearLayout = (LinearLayout) view;
-            view = linearLayout.getChildAt(0);
+            Boolean known = tinted.get(item);
+            if (known == null) {
+                Boolean above = position > 0 ? tinted.get(itemAt(adapter, position - 1)) : null;
+                if (above != null) {
+                    known = !above;
+                } else {
+                    Boolean below = tinted.get(itemAt(adapter, position + 1));
+                    known = below != null ? !below : (position % 2 == 1);
+                }
+                tinted.put(item, known);
+            }
+            tint = known;
         }
 
-        if (doChange) {
-            view.setBackgroundColor(color);
+        if (tint) {
+            itemView.setBackgroundColor(isNight(context) ? TINT_DARK : TINT_LIGHT);
         } else {
-            reset(view);
+            reset(itemView);
         }
-
-        //
-        // fix width
-        //
-
-        // MATCH_PARENT is default for Chomments, WRAP_CONTENT for Comments
-        boolean matchParent = doChange || viewHolder instanceof ChommentItemViewHolder;
-        ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
-        layoutParams.width = matchParent ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT;
-        view.setLayoutParams(layoutParams);
     }
 
-    /** called after Twitch removes the first N Messages from the buffer */
-    public static void removedNMessages(int n) {
-        totalRemovedMessages += n;
+    private static Object itemAt(Object adapter, int position) {
+        if (position < 0 || !(adapter instanceof RecyclerAdapterItemLocator)) {
+            return null;
+        }
+        try {
+            return ((RecyclerAdapterItemLocator) adapter).getItemAtPosition(position);
+        } catch (Throwable t) {
+            return null; // out of range
+        }
     }
 
-    private static boolean shouldTintBG(int positionInAdapter) {
-        // see comment on totalRemovedMessages to see why we do this
-        int totalPosition = positionInAdapter + totalRemovedMessages;
-        return totalPosition % 2 == 1;
+    private static boolean isNight(Context context) {
+        int mode = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return mode != Configuration.UI_MODE_NIGHT_NO;
+    }
+
+    private static boolean isOurs(Drawable bg) {
+        if (!(bg instanceof ColorDrawable)) {
+            return false;
+        }
+        int color = ((ColorDrawable) bg).getColor();
+        return color == TINT_DARK || color == TINT_LIGHT;
     }
 
     private static void reset(View view) {
-        Drawable background = view.getBackground();
-        if (background == null) {
-            return;
-        }
-        if (!(background instanceof ColorDrawable)) {
-            return;
-        }
-
-        ColorDrawable colorDrawable = (ColorDrawable) background;
-        if (colorDrawable.getColor() == ResUtil.getColorValue("material_grey_900")
-            || colorDrawable.getColor() == ResUtil.getColorValue("material_grey_300")) {
+        Drawable bg = view.getBackground();
+        if (bg != null && isOurs(bg)) {
             view.setBackground(null);
         }
     }
-
 }

@@ -76,3 +76,8 @@ Ltv/twitch/android/shared/chat/pub/messages/ui/ChatMessageInterface; -> Lc66;
     getBadges()Ljava/util/List; -> getBadges
     getDisplayName()Ljava/lang/String; -> getDisplayName
     getUserName()Ljava/lang/String; -> getUserName
+
+# --- split chat ---
+Ltv/twitch/android/core/adapters/RecyclerAdapterItem; -> Lorw;
+Ltv/twitch/android/core/adapters/RecyclerAdapterItemLocator; -> Lprw;
+    getItemAtPosition(I)Ltv/twitch/android/core/adapters/RecyclerAdapterItem; -> b

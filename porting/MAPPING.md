@@ -175,3 +175,10 @@ OkHttp, RxJava (`io.reactivex.Single`…), Glide, appcompat, `androidx.core.util
 | Injection Dagger du fragment BTTV (`ActivityCImpl`) | Hilt fusionné → contournement : dépendances lues sur `pio` |
 | Auto-claim : `CommunityPointsButtonViewDelegate` (layout `community_points_button_view`) | layout plus référencé par aucun code → bouton réécrit (Compose ?) : à investiguer |
 | Parties en React Native (Shouts, Stories, profil de chaîne, discovery feed, recaps, vidéos) | non patchables en smali ; le chat n'en fait pas partie |
+
+## Split chat (32.2.0)
+
+- `AbstractTwitchRecyclerViewAdapter` = `r4` et `s4` (même corps ; chaîne `"Missing ViewHolderGenerator for resId: "`). `m(Landroidx/recyclerview/widget/i;I)V` = `onBindViewHolder`.
+- `RecyclerView$ViewHolder` = `androidx/recyclerview/widget/i` (`itemView` = champ `a`), `AbstractTwitchRecyclerViewHolder` = `t4` (`u` = item, `u(orw)` = bind).
+- `RecyclerAdapterItemLocator` = interface `prw` (`b(I)Lorw;` = `getItemAtPosition`), `RecyclerAdapterItem` = interface `orw`.
+- Holder des messages du chat live : `r86` (sous-classe `m3d`) ← `t4`, layout `chat_message_item` (racine `chat_message_container`, TextView `chat_message_item`), config `rop` (`RegularMessageItemLayoutConfig`).
