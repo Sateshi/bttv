@@ -95,11 +95,17 @@ public class Emote {
                     selected = smallerThan64; // if missing, we are f'ed anyway
                 }
 
+                boolean animated = data.getBoolean("animated");
+                if (animated && selected != null && selected.endsWith(".webp")) {
+                    // Twitch 32.x's Glide has no animated WebP decoder (the mod's
+                    // own decoder is not ported yet) but decodes GIFs: 7TV serves both
+                    selected = selected.substring(0, selected.length() - ".webp".length()) + ".gif";
+                }
                 urlBuilder.append(selected);
 
                 url = urlBuilder.toString();
 
-                if (data.getBoolean("animated")) {
+                if (animated) {
                     imageType = "gif";
                 } else {
                     imageType = "png";

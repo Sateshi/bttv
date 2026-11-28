@@ -30,10 +30,10 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 |---|---|---|
 | Socle : manifest (package `tv.twitch.bttvandroid.app`), init du mod, User-Agent | porté | `patches/AndroidManifest.xml.patch`, `…TwitchApplication…`, `UserAgentProvider.rn60…` |
 | Settings : entrée « BTTV » (écran V1 forcé) → activité BTTV du mod | **porté, vérifié sur la tablette** (V1 forcé dans `iiz.f` et `SettingsActivity` : `x850.n()` → false, `p9o.a()` → true) | `patches/settings/` |
-| Emotes BTTV/FFZ/7TV dans le chat live (+ emotes larges) | **porté, vérifié sur la tablette** (2026-11-28 : emotes 7TV affichées, emote large OK) | `patches/emotes/` |
+| Emotes BTTV/FFZ/7TV dans le chat live (+ emotes larges) | **porté, vérifié sur la tablette** (2026-11-28 : emotes 7TV affichées, emote large OK). Emotes 7TV animées en `.gif` : le Glide de Twitch ne décode pas le WebP animé (le décodeur webp du mod, feature `glide/`, n'est pas porté) | `patches/emotes/` |
 | Emotes en VOD (chat rejoué) | porté, à tester : hook commun `o86.b` (tokens + chaîne du message) | `patches/emotes/ChatMessageModelFactory.o86…` |
 | Highlights / blocklist (mots-clés) | côté mod actif via le Tokenizer ; rendu du highlight à vérifier | — |
-| Emote picker (sets BTTV/FFZ/7TV chaîne + globaux) | **bloqué (à investiguer)** : le hook `aqf` (EmotePickerState) ne lève pas d'erreur mais nos sets n'apparaissent pas ; le picker affiché sur tablette est la version Compose (`…emotepicker/compose`, `xsa`), qui ne lit apparemment pas `aqf.e`. Piste : trouver la liste `htf` consommée par `xsa` | `patches/picker/EmotePickerState.aqf…` (inoffensif) |
+| Emote picker (sets BTTV/FFZ/7TV chaîne + globaux) | **porté, vérifié sur la tablette** (sections « Global BTTV/FrankerFaceZ/7TV Emotes ») : hook sur l'événement `fqf` (NewEmoteSets), dont la liste va à l'état `aqf` **et** à l'action de rendu `ppf` (hooker `aqf` seul ne suffisait pas) | `patches/picker/EmotePickerNewEmoteSets.fqf…` |
 | Autocomplétion des emotes dans la saisie | porté, à tester | `patches/picker/EmoteAutoCompleteMapProvider.tce…` |
 | Auto-claim des points (bonus) | porté, à tester (le bouton est resté en vues classiques : `v99`) | `patches/autoredeem/` |
 | Badges BTTV/FFZ/Chatterino | porté, à tester : liste enrichie dans `o86.b` (après `ChatMessageInterface.getBadges()`, `c66`), URL dans `hm5.b` (`ChatBadgeProvider.getChatBadgeImageUrl`) | `patches/badges/`, `patches/emotes/ChatMessageModelFactory.o86…` |
@@ -126,7 +126,7 @@ Mesuré avec `python -I porting/tools/survey.py <old> <new>` :
 
 ## Prochaine action
 
-1. Testé sur la tablette le 2026-11-28 : emotes du chat live OK (7TV, emotes larges), menu BTTV + écran BTTV OK, picker KO (voir tableau). Reste à tester : autocomplétion, auto-claim, badges, messages supprimés, VOD. APK `D:/bttv/work/port322/twitch.apk` (installé, 0.50.0-beta) : emotes BTTV/FFZ/7TV dans le chat d'un stream, emotes larges/animées, entrée « BTTV » dans Paramètres et son écran, picker et autocomplétion (`:` + début d'emote), auto-claim des points, badges BTTV, messages supprimés (option à activer). Logs : `adb logcat | grep LBTTV`.
+1. Testé sur la tablette le 2026-11-28 : emotes du chat live OK (7TV, emotes larges), menu BTTV + écran BTTV OK, picker OK. Reste à tester : autocomplétion, auto-claim, badges, messages supprimés, VOD. APK `D:/bttv/work/port322/twitch.apk` (installé, 0.50.0-beta) : emotes BTTV/FFZ/7TV dans le chat d'un stream, emotes larges/animées, entrée « BTTV » dans Paramètres et son écran, picker et autocomplétion (`:` + début d'emote), auto-claim des points, badges BTTV, messages supprimés (option à activer). Logs : `adb logcat | grep LBTTV`.
 2. Corriger ce qui ne marche pas (les hooks sont tous dans `patches/`, voir `MAPPING.md`).
 3. Features restantes, dans l'ordre : split chat, emotes en VOD (chomments), carte d'emote, bottom sheet des settings du chat, sleep timer, anon chat, puis le reste (`porting/legacy-patches/19.0.1/`).
 4. Étape 5 : réactiver l'updater sur `Sateshi/bttv` (UpdaterActivity utilise encore OkHttp → HttpURLConnection), activer Actions sur le fork et créer les secrets.

@@ -30,6 +30,7 @@ public class EmotePicker {
     /** Twitch 32.x: returns a new list with the BTTV/FFZ/7TV sets, or the original list. */
     public static List<EmoteUiSet> extendSets(List<EmoteUiSet> original) {
         if (original == null || original.isEmpty()) {
+            Log.d("LBTTVEmotePicker", "extendSets: empty list");
             return original;
         }
         for (EmoteUiSet set : original) {
@@ -39,6 +40,7 @@ public class EmotePicker {
         }
         List<EmoteUiSet> copy = new ArrayList<>(original);
         extendList(copy);
+        Log.d("LBTTVEmotePicker", "extendSets: " + original.size() + " -> " + copy.size() + " sets");
         return copy;
     }
 

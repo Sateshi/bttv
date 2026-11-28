@@ -16,8 +16,8 @@ public class EmotePicker {
     }
 
     /**
-     * Twitch 32.2.0: called at the start of the EmotePickerState constructor
-     * (aqf) with its emoteSets; returns the list to store. Must never throw.
+     * Twitch 32.2.0: called at the start of the NewEmoteSets event constructor
+     * (fqf) with the picker sets; returns the list to use. Must never throw.
      *
      * @noinspection unused
      */
