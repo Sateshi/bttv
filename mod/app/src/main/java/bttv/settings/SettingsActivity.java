@@ -24,6 +24,7 @@ import java.util.List;
 import bttv.Credits;
 import bttv.Data;
 import bttv.Res;
+import bttv.updater.Updater;
 import bttv.ResUtil;
 import bttv.highlight.Blacklist;
 import bttv.highlight.Highlight;
@@ -176,8 +177,7 @@ public class SettingsActivity extends Activity {
                     Credits.openDialog(this);
                     break;
                 case BTTV_INVOKE_UPDATE_CHECK:
-                    // the updater still points to upstream releases (porting/STATUS.md step 5)
-                    Toast.makeText(this, "Update check disabled in this build", Toast.LENGTH_SHORT).show();
+                    Updater.manuallyCheckForUpdates(this);
                     break;
                 default:
                     break;

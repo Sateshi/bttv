@@ -108,9 +108,12 @@ public class Data {
     public static void setContext(Context ctx) {
         Data.ctx = ctx;
         Log.i("LBTTVDataSetContext", "context now is " + ((Data.ctx == null) ? "null" : "not null"));
-        // Updater disabled for the 32.2.0 port: it still points to the upstream
-        // releases (bttv-android/bttv), see porting/STATUS.md step 5.
-        // UpdaterJobService.schedule(ctx);
+        try {
+            // checks the releases of bttv.updater.Updater.GH_REPO every 2 days
+            UpdaterJobService.schedule(ctx);
+        } catch (Throwable t) {
+            Log.e("LBTTVDataSetContext", "could not schedule the update checks", t);
+        }
         Badges.getBadges();
     }
 }

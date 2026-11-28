@@ -18,7 +18,15 @@ diff --git a/AndroidManifest.xml b/AndroidManifest.xml
      <uses-feature android:name="android.hardware.type.pc" android:required="false"/>
      <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
      <queries>
-@@ -72,14 +82,14 @@
+@@ -55,6 +65,7 @@
+     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
++    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+@@ -72,14 +83,14 @@
      <uses-feature android:glEsVersion="0x20000" android:required="true"/>
      <uses-permission android:name="com.android.vending.BILLING"/>
      <uses-permission android:name="com.google.android.c2dm.permission.RECEIVE"/>
@@ -36,7 +44,7 @@ diff --git a/AndroidManifest.xml b/AndroidManifest.xml
          <profileable android:shell="true"/>
          <meta-data android:name="WindowManagerPreference:FreeformWindowSize" android:value="phone"/>
          <meta-data android:name="WindowManagerPreference:FreeformWindowOrientation" android:value="portrait"/>
-@@ -192,14 +202,14 @@
+@@ -192,14 +203,14 @@
                  <action android:name="android.intent.action.MEDIA_BUTTON"/>
              </intent-filter>
          </service>
@@ -54,7 +62,7 @@ diff --git a/AndroidManifest.xml b/AndroidManifest.xml
          <meta-data android:name="io.branch.sdk.BranchKey" android:value="key_live_jgBdao5vVtyZ3hdckxy8jlkkzqooQltZ"/>
          <meta-data android:name="io.branch.sdk.BranchKey.test" android:value="key_test_ihwekj3sRzu1ZabcguF3EcpoDEieSnSn"/>
          <meta-data android:name="io.branch.sdk.TestMode" android:value="false"/>
-@@ -264,7 +274,7 @@
+@@ -264,7 +275,7 @@
          <activity android:excludeFromRecents="true" android:exported="false" android:launchMode="singleTask" android:name="com.hotupdater.HotUpdaterRestartActivity" android:noHistory="true" android:process=":hotupdater_restart" android:theme="@android:style/Theme.NoDisplay"/>
          <meta-data android:name="io.sentry.auto-init" android:value="false"/>
          <receiver android:exported="false" android:name="com.twitchrn.player.TwitchRNMediaButtonReceiver"/>
@@ -63,7 +71,7 @@ diff --git a/AndroidManifest.xml b/AndroidManifest.xml
              <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_provider_paths"/>
          </provider>
          <meta-data android:name="org.unimodules.core.AppLoader#react-native-headless" android:value="expo.modules.adapters.react.apploader.RNHeadlessAppLoader"/>
-@@ -310,8 +320,8 @@
+@@ -310,8 +321,8 @@
          <activity android:exported="false" android:name="com.google.android.gms.common.api.GoogleApiActivity" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
          <meta-data android:name="com.bumptech.glide.integration.okhttp3.OkHttpGlideModule" android:value="GlideModule"/>
          <activity android:exported="false" android:name="com.google.android.play.agesignals.AgeSharingConsentWrapperActivity" android:stateNotNeeded="true" android:theme="@style/Theme.Play.AgeSignals.Transparent"/>
@@ -74,7 +82,7 @@ diff --git a/AndroidManifest.xml b/AndroidManifest.xml
          <service android:enabled="false" android:exported="false" android:name="com.google.firebase.sessions.SessionLifecycleService"/>
          <receiver android:directBootAware="false" android:enabled="true" android:exported="true" android:name="androidx.profileinstaller.ProfileInstallReceiver" android:permission="android.permission.DUMP">
              <intent-filter>
-@@ -335,10 +345,10 @@
+@@ -335,10 +346,10 @@
          </service>
          <service android:exported="false" android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService" android:permission="android.permission.BIND_JOB_SERVICE"/>
          <receiver android:exported="false" android:name="com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver"/>
@@ -87,13 +95,13 @@ diff --git a/AndroidManifest.xml b/AndroidManifest.xml
              <intent-filter>
                  <action android:name="com.amazon.identity.action.CROSS_APP_CONTEXT_PROVIDER"/>
              </intent-filter>
-@@ -372,6 +382,9 @@
+@@ -372,6 +383,9 @@
                  <action android:name="com.amazon.dcp.sso.action.session.users.changed"/>
              </intent-filter>
          </receiver>
 -        <provider android:authorities="tv.twitch.android.app.backgrounddetector" android:enabled="true" android:exported="false" android:name="com.amazonaws.ivs.broadcast.BackgroundDetector"/>
 +        <provider android:authorities="tv.twitch.bttvandroid.app.backgrounddetector" android:enabled="true" android:exported="false" android:name="com.amazonaws.ivs.broadcast.BackgroundDetector"/>
-+        <activity android:name="bttv.updater.UpdaterActivity"/>
++        <activity android:exported="false" android:name="bttv.updater.UpdaterActivity" android:theme="@android:style/Theme.DeviceDefault.DayNight"/>
 +        <activity android:exported="false" android:label="BTTV" android:name="bttv.settings.SettingsActivity" android:theme="@android:style/Theme.DeviceDefault.DayNight"/>
 +        <service android:name="bttv.updater.UpdaterJobService" android:label="Periodically checks for updates" android:permission="android.permission.BIND_JOB_SERVICE"/>
      </application>

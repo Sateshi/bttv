@@ -1,5 +1,7 @@
 package bttv.updater;
 
+import android.app.Notification;
+import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.job.JobInfo;
 import android.app.job.JobParameters;
@@ -11,9 +13,6 @@ import android.content.Intent;
 import android.os.Build;
 import android.util.Log;
 
-import androidx.annotation.RequiresApi;
-import androidx.core.app.NotificationCompat;
-import androidx.core.app.NotificationManagerCompat;
 
 import bttv.Data;
 
@@ -58,7 +57,6 @@ public class UpdaterJobService extends JobService implements Updater.UpdateCallb
         jobScheduler.cancel(1873912);
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.N)
     public static boolean isJobScheduled(JobScheduler jobScheduler) {
         JobInfo info = jobScheduler.getPendingJob(JOB_ID);
         return info != null;
@@ -95,23 +93,21 @@ public class UpdaterJobService extends JobService implements Updater.UpdateCallb
         try {
             int icon = getResources().getIdentifier("ic_twitch_glitch_uv_alpha_only", "drawable", getPackageName());
 
-            NotificationManagerCompat notificationManager = NotificationManagerCompat.from(this);
+            NotificationManager notificationManager = getSystemService(NotificationManager.class);
             Notifications.createChannels(this);
 
-            NotificationCompat.Builder notifBuilder = new NotificationCompat.Builder(this, "bttv_android_updates")
+            PendingIntent contentIntent = PendingIntent.getActivity(
+                    this,
+                    0,
+                    Updater.updateActivityIndent(this, newVersion, body, apkUrl)
+                            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
+            );
+            Notification.Builder notifBuilder = new Notification.Builder(this, "bttv_android_updates")
                     .setSmallIcon(icon)
                     .setContentTitle("bttv-android update detected")
                     .setContentText(Data.getBttvVersion(this) + " -> " + newVersion)
-                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                    .setContentIntent(
-                            PendingIntent.getActivity(
-                                    this,
-                                    0,
-                                    Updater.updateActivityIndent(this, newVersion, body, apkUrl)
-                                            .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK),
-                                    0
-                            )
-                    )
+                    .setContentIntent(contentIntent)
                     .setAutoCancel(true);
 
             notificationManager.notify((int) (Math.random() * 10000), notifBuilder.build());
