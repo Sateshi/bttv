@@ -1,14 +1,18 @@
 /**
- * Stub. Twitch 32.2.0: ChatMessageBadge(name, version), obfuscated (see obfuscation.map).
+ * Stub. Twitch 32.2.0 keeps this class unobfuscated: the badges of
+ * ChatMessageInterface.getBadges() (VOD chat replay, o86.b).
  */
 package tv.twitch.android.models.chat;
 
 public class MessageBadge {
-    public final String name;
-    public final String version;
-
     public MessageBadge(String name, String version) {
-        this.name = name;
-        this.version = version;
+    }
+
+    public final String getName() {
+        return null;
+    }
+
+    public final String getVersion() {
+        return null;
     }
 }

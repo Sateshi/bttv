@@ -115,5 +115,10 @@ public class Data {
             Log.e("LBTTVDataSetContext", "could not schedule the update checks", t);
         }
         Badges.getBadges();
+        try {
+            bttv.emote.Emotes.preloadGlobalEmotes();
+        } catch (Throwable t) {
+            Log.e("LBTTVDataSetContext", "could not preload the global emotes", t);
+        }
     }
 }

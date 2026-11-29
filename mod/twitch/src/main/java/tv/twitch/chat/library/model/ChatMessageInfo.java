@@ -13,5 +13,5 @@ public class ChatMessageInfo {
 
     public ChatUserInfo userInfo;
 
-    public List<tv.twitch.android.models.chat.MessageBadge> badges;
+    public List<ChatMessageBadge> badges;
 }

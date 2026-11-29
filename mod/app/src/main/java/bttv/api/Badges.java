@@ -10,7 +10,7 @@ import tv.twitch.chat.library.model.ChatMessageInfo;
 public class Badges {
     public static final String TAG = "LBTTVBadges";
     /** @noinspection unused */
-    public static void appendToBadges(ChatMessageInfo chatMessageInfo, List<MessageBadge> originalBadges) {
+    public static void appendToBadges(ChatMessageInfo chatMessageInfo, List<Object> originalBadges) {
         try {
             bttv.Badges.appendToBadges(chatMessageInfo, originalBadges);
         } catch(Throwable t) {
@@ -53,9 +53,10 @@ public class Badges {
             if (badges == null || userId == null) {
                 return badges;
             }
-            List<MessageBadge> copy = new java.util.ArrayList<>(badges);
-            bttv.Badges.appendToBadges(userId, copy);
-            return copy;
+            List<Object> copy = new java.util.ArrayList<>(badges);
+            bttv.Badges.appendToBadges(userId, copy, false);
+            //noinspection unchecked
+            return (List<MessageBadge>) (List<?>) copy;
         } catch (Throwable t) {
             Log.e(TAG, "withOurBadges: ", t);
             return badges;
@@ -72,10 +73,11 @@ public class Badges {
             if (info == null || info.userInfo == null || info.badges == null) {
                 return;
             }
-            List<MessageBadge> copy = new java.util.ArrayList<>(info.badges);
-            bttv.Badges.appendToBadges(info.userInfo.userId, copy);
+            List<Object> copy = new java.util.ArrayList<>(info.badges);
+            bttv.Badges.appendToBadges(info.userInfo.userId, copy, true);
             if (copy.size() != info.badges.size()) {
-                info.badges = copy;
+                //noinspection unchecked
+                info.badges = (List<tv.twitch.chat.library.model.ChatMessageBadge>) (List<?>) copy;
             }
         } catch (Throwable t) {
             Log.e(TAG, "addToChatMessageInfo: ", t);

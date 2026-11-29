@@ -16,7 +16,7 @@ Ltv/twitch/chat/library/model/ChatMessageInfo; -> Lu46;
     badges:Ljava/util/List; -> f
 Ltv/twitch/chat/library/model/ChatUserInfo; -> Lvr6;
     userId:Ljava/lang/String; -> e
-Ltv/twitch/android/models/chat/MessageBadge; -> Lc36;
+Ltv/twitch/chat/library/model/ChatMessageBadge; -> Lc36;
     name:Ljava/lang/String; -> a
     version:Ljava/lang/String; -> b
 

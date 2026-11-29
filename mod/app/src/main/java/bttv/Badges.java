@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 import tv.twitch.android.models.chat.MessageBadge;
+import tv.twitch.chat.library.model.ChatMessageBadge;
 import tv.twitch.chat.library.model.ChatMessageInfo;
 
 public class Badges {
@@ -27,12 +28,16 @@ public class Badges {
     /*
     * Appends our badges to the list of badges if the user has any
     */
-    public static void appendToBadges(ChatMessageInfo chatMessageInfo, List<MessageBadge> originalBadges) {
-        appendToBadges(chatMessageInfo.userInfo == null ? null : chatMessageInfo.userInfo.userId, originalBadges);
+    /** live chat: ChatMessageInfo.badges, a list of ChatMessageBadge (c36) */
+    public static void appendToBadges(ChatMessageInfo chatMessageInfo, List<Object> originalBadges) {
+        appendToBadges(chatMessageInfo.userInfo == null ? null : chatMessageInfo.userInfo.userId, originalBadges, true);
     }
 
-    public static void appendToBadges(String userId, List<MessageBadge> originalBadges) {
-
+    /**
+     * Appends the user's badges to the list. live: the list holds ChatMessageBadge
+     * (u46.f), otherwise MessageBadge (ChatMessageInterface.getBadges(), VOD replay).
+     */
+    public static void appendToBadges(String userId, List<Object> originalBadges, boolean live) {
         if (userId == null) {
             return;
         }
@@ -47,12 +52,11 @@ public class Badges {
         // FFZ supports overwriting badges, so we might have to remove badges from the list later
         ArrayList<String> keysToRemove = new ArrayList<>(1);
 
-        // Add new MessageBadges to list
         for (int i = 0; i < ourBadges.size(); i++) {
             BTTVBadge badge = ourBadges.get(i);
             String name = userId + "-" + i;
-            if (!containsBadge(originalBadges, name)) { // the message may go through two hooks
-                originalBadges.add(new MessageBadge(name, BADGE_VERSION));
+            if (indexOf(originalBadges, name) < 0) { // the message may go through two hooks
+                originalBadges.add(live ? new ChatMessageBadge(name, BADGE_VERSION) : new MessageBadge(name, BADGE_VERSION));
             }
             if (badge.removes != null) {
                 keysToRemove.add(badge.removes);
@@ -61,26 +65,31 @@ public class Badges {
 
         // Remove overwritten badges
         for (String key : keysToRemove) {
-            MessageBadge target = null;
-            for (MessageBadge badge : originalBadges) {
-                if (badge.name != null && badge.name.equalsIgnoreCase(key)) {
-                    target = badge;
-                    break;
-                }
-            }
-            if (target != null) {
-                originalBadges.remove(target);
+            int i = indexOf(originalBadges, key);
+            if (i >= 0) {
+                originalBadges.remove(i);
             }
         }
     }
 
-    private static boolean containsBadge(List<MessageBadge> badges, String name) {
-        for (MessageBadge badge : badges) {
-            if (name.equals(badge.name)) {
-                return true;
+    private static int indexOf(List<Object> badges, String name) {
+        for (int i = 0; i < badges.size(); i++) {
+            String n = nameOf(badges.get(i));
+            if (n != null && n.equalsIgnoreCase(name)) {
+                return i;
             }
         }
-        return false;
+        return -1;
+    }
+
+    private static String nameOf(Object badge) {
+        if (badge instanceof ChatMessageBadge) {
+            return ((ChatMessageBadge) badge).name;
+        }
+        if (badge instanceof MessageBadge) {
+            return ((MessageBadge) badge).getName();
+        }
+        return null;
     }
 
     public static String getUrl(int _channelId, String badgeName, String badgeVersion) {
