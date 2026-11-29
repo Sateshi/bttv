@@ -1,0 +1,17 @@
+diff --git a/smali_classes5/tv/twitch/android/app/consumer/TwitchApplication.smali b/smali_classes5/tv/twitch/android/app/consumer/TwitchApplication.smali
+--- a/smali_classes5/tv/twitch/android/app/consumer/TwitchApplication.smali
++++ b/smali_classes5/tv/twitch/android/app/consumer/TwitchApplication.smali
+@@ -106,6 +106,13 @@
+     .line 24
+     invoke-super {p0}, Ltv/twitch/android/app/consumer/Hilt_TwitchApplication;->onCreate()V
+ 
++    # BTTV
++    #  Set Application Context
++    #     expects:
++    #       p0: android.content.Context
++    invoke-static {p0}, Lbttv/Data;->setContext(Landroid/content/Context;)V
++    # /BTTV
++
+     .line 25
+     invoke-virtual {p0}, Ltv/twitch/android/app/consumer/TwitchApplication;->getApplicationDelegate()Ltv/twitch/android/app/consumer/ApplicationDelegate;
+ 

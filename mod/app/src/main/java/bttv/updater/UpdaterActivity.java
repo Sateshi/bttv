@@ -1,46 +1,42 @@
 package bttv.updater;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
-
-import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.concurrent.TimeUnit;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 import bttv.Res;
 import bttv.ResUtil;
 import bttv.Util;
-import okhttp3.Interceptor;
-import okhttp3.MediaType;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.Response;
-import okhttp3.ResponseBody;
-import okio.Buffer;
-import okio.BufferedSink;
-import okio.BufferedSource;
-import okio.ForwardingSource;
-import okio.Okio;
-import okio.Source;
-import ru.noties.markwon.Markwon;
-import ru.noties.markwon.SpannableConfiguration;
 
 import static android.content.Intent.FLAG_ACTIVITY_NEW_TASK;
 import static android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION;
 
-public class UpdaterActivity extends AppCompatActivity {
+/**
+ * Downloads the apk of a release and hands it to the package installer.
+ *
+ * Twitch 32.2.0 obfuscates OkHttp, AppCompat and Markwon, so this is a plain
+ * framework Activity using HttpURLConnection, and the release notes are shown
+ * as text.
+ */
+public class UpdaterActivity extends Activity {
+    private static final String TAG = "LBTTVUpdaterActivity";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,160 +44,81 @@ public class UpdaterActivity extends AppCompatActivity {
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LOCKED);
 
         Resources res = getResources();
-        int bttv_updater_activity = res.getIdentifier("bttv_updater_activity", "layout", getPackageName());
-        int bttv_updater_activity_title = res.getIdentifier("bttv_updater_activity_title", "id", getPackageName());
-        int bttv_updater_activity_body = res.getIdentifier("bttv_updater_activity_body", "id", getPackageName());
-        int bttv_updater_activity_pb = res.getIdentifier("bttv_updater_activity_pb", "id", getPackageName());
+        int layout = res.getIdentifier("bttv_updater_activity", "layout", getPackageName());
+        int titleId = res.getIdentifier("bttv_updater_activity_title", "id", getPackageName());
+        int bodyId = res.getIdentifier("bttv_updater_activity_body", "id", getPackageName());
+        int pbId = res.getIdentifier("bttv_updater_activity_pb", "id", getPackageName());
 
-        setContentView(bttv_updater_activity);
+        setContentView(layout);
 
         Intent intent = getIntent();
         String newVersion = intent.getStringExtra("new_version");
         String body = intent.getStringExtra("body");
         String url = intent.getStringExtra("url");
 
-        TextView titleView = findViewById(bttv_updater_activity_title);
-
+        TextView titleView = findViewById(titleId);
         String titleTemplate = ResUtil.getLocaleString(this, Res.strings.bttv_updater_downloading_version);
         titleView.setText(String.format(titleTemplate, newVersion));
 
-        TextView bodyView = findViewById(bttv_updater_activity_body);
-        bodyView.setText(Markwon.markdown(SpannableConfiguration.create(this), body));
+        TextView bodyView = findViewById(bodyId);
+        bodyView.setText(body == null ? "" : body);
+        bodyView.setMovementMethod(new ScrollingMovementMethod());
 
-        ProgressBar bar = findViewById(bttv_updater_activity_pb);
+        ProgressBar bar = findViewById(pbId);
+        bar.setMax(100);
 
         startDownload(url, bar);
-
-    }
-
-    private interface ProgressListener {
-        void update(long bytesRead, long contentLength, boolean done);
     }
 
     private void startDownload(final String url, final ProgressBar bar) {
-        final String filename = "bttv.apk";
-        final ProgressListener progListener = getProgressListener(bar);
-        final OkHttpClient client = getClient(progListener);
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                conn = (HttpURLConnection) new URL(url).openConnection();
+                conn.setConnectTimeout(30_000);
+                conn.setReadTimeout(30_000);
+                conn.setInstanceFollowRedirects(true); // GitHub assets redirect to their CDN
+                int code = conn.getResponseCode();
+                if (code < 200 || code >= 300) {
+                    throw new IOException("Unexpected code " + code + " for " + url);
+                }
+                long total = conn.getContentLengthLong();
 
-        final Request request = new Request.Builder().url(url).build();
-
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    Response response = client.newCall(request).execute();
-
-                    if (!response.isSuccessful())
-                        throw new IOException("Unexpected code " + response);
-
-                    Log.d("LBTTVUpdaterActivity", "sucessful");
-
-                    File downloadedFile = new File(UpdaterActivity.this.getCacheDir(), filename);
-                    FileOutputStream os = new FileOutputStream(downloadedFile);
-                    BufferedSink sink = Okio.buffer(Okio.sink(os));
-                    sink.writeAll(response.body().source());
-                    sink.close();
-
-                    Intent intent = new Intent("android.intent.action.INSTALL_PACKAGE");
-                    Uri uri = FileProvider.getUriForFile(UpdaterActivity.this, "tv.twitch.bttvandroid.app.provider",
-                            downloadedFile);
-                    intent.setDataAndType(uri, "application/vnd.android.package-archive");
-                    intent.setFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_GRANT_READ_URI_PERMISSION);
-                    startActivity(intent);
-
-                } catch (Exception e) {
-                    Log.e("LBTTVUpdaterActivity", "Update failed", e);
-                    UpdaterActivity.this.runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            Util.showError(UpdaterActivity.this, e);
+                File file = new File(getCacheDir(), "bttv.apk");
+                try (InputStream in = conn.getInputStream(); OutputStream out = new FileOutputStream(file)) {
+                    byte[] buf = new byte[64 * 1024];
+                    long read = 0;
+                    int lastPercent = -1;
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        out.write(buf, 0, n);
+                        read += n;
+                        if (total > 0) {
+                            final int percent = (int) (100 * read / total);
+                            if (percent != lastPercent) {
+                                lastPercent = percent;
+                                runOnUiThread(() -> bar.setProgress(percent));
+                            }
                         }
-                    });
-                }
-
-            }
-        }).start();
-
-    }
-
-    private ProgressListener getProgressListener(final ProgressBar bar) {
-        return new ProgressListener() {
-            boolean firstUpdate = true;
-
-            @Override
-            public void update(long bytesRead, long contentLength, boolean done) {
-                if (done) {
-                    Log.d("LBTTVUpdaterActivity", "Download done");
-                    return;
-                }
-
-                if (firstUpdate) {
-                    firstUpdate = false;
-                }
-
-                if (contentLength != -1) {
-                    bar.setProgress((int) ((100 * bytesRead) / contentLength));
-                }
-
-            }
-
-        };
-    }
-
-    private OkHttpClient getClient(final ProgressListener progressListener) {
-        return new OkHttpClient.Builder().connectTimeout(30, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS)
-                .addNetworkInterceptor(new Interceptor() {
-                    @NotNull
-                    @Override
-                    public Response intercept(@NotNull Chain chain) throws IOException {
-                        Response originalResponse = chain.proceed(chain.request());
-                        return originalResponse.newBuilder()
-                                .body(new ProgressResponseBody(originalResponse.body(), progressListener)).build();
                     }
-                }).build();
-    }
-
-    private static class ProgressResponseBody extends ResponseBody {
-
-        private final ResponseBody responseBody;
-        private final ProgressListener progressListener;
-        private BufferedSource bufferedSource;
-
-        ProgressResponseBody(ResponseBody responseBody, ProgressListener progressListener) {
-            this.responseBody = responseBody;
-            this.progressListener = progressListener;
-        }
-
-        public MediaType contentType() {
-            return responseBody.contentType();
-        }
-
-        public long contentLength() {
-            return responseBody.contentLength();
-        }
-
-        @NotNull
-        @Override
-        public BufferedSource source() {
-            if (bufferedSource == null) {
-                bufferedSource = Okio.buffer(source(responseBody.source()));
-            }
-            return bufferedSource;
-        }
-
-        private Source source(Source source) {
-            return new ForwardingSource(source) {
-                long totalBytesRead = 0L;
-
-                @Override
-                public long read(@NotNull Buffer sink, long byteCount) throws IOException {
-                    long bytesRead = super.read(sink, byteCount);
-                    totalBytesRead += bytesRead != -1 ? bytesRead : 0;
-                    progressListener.update(totalBytesRead, responseBody.contentLength(), bytesRead == -1);
-                    return bytesRead;
                 }
-            };
-        }
-    }
+                Log.d(TAG, "download done: " + file.length() + " bytes");
 
+                Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".provider", file);
+                Intent install = new Intent(Intent.ACTION_VIEW);
+                install.setDataAndType(uri, "application/vnd.android.package-archive");
+                install.setFlags(FLAG_ACTIVITY_NEW_TASK | FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(install);
+                finish();
+            } catch (Throwable e) {
+                Log.e(TAG, "Update failed", e);
+                final Exception ex = e instanceof Exception ? (Exception) e : new Exception(e);
+                runOnUiThread(() -> Util.showError(UpdaterActivity.this, ex));
+            } finally {
+                if (conn != null) {
+                    conn.disconnect();
+                }
+            }
+        }, "bttv-updater").start();
+    }
 }

@@ -11,7 +11,7 @@ public class ChatMessageInfo {
 
     public String messageType;
 
-    public ChatUserInfo getUserInfo() {
-        return null;
-    }
+    public ChatUserInfo userInfo;
+
+    public List<ChatMessageBadge> badges;
 }

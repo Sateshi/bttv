@@ -23,6 +23,27 @@ import tv.twitch.android.models.emotes.EmoteModel;
 
 public class EmotePicker {
 
+    /** Sets created by the mod: a state copy re-uses its list, do not extend twice. */
+    private static final Set<Object> OUR_SETS =
+            java.util.Collections.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
+
+    /** Twitch 32.x: returns a new list with the BTTV/FFZ/7TV sets, or the original list. */
+    public static List<EmoteUiSet> extendSets(List<EmoteUiSet> original) {
+        if (original == null || original.isEmpty()) {
+            Log.d("LBTTVEmotePicker", "extendSets: empty list");
+            return original;
+        }
+        for (EmoteUiSet set : original) {
+            if (OUR_SETS.contains(set)) {
+                return original;
+            }
+        }
+        List<EmoteUiSet> copy = new ArrayList<>(original);
+        extendList(copy);
+        Log.d("LBTTVEmotePicker", "extendSets: " + original.size() + " -> " + copy.size() + " sets");
+        return copy;
+    }
+
     public static void extendList(List<EmoteUiSet> original) {
         int channel = Data.currentBroadcasterId;
         Context context = Data.ctx;
@@ -40,7 +61,7 @@ public class EmotePicker {
         List<EmoteUiSet> twitchGlobalSets = new ArrayList<>(original.size());
 
         for (EmoteUiSet set : original) {
-            EmoteHeaderUiModel header = set.getHeader();
+            EmoteHeaderUiModel header = set.header;
 
             // ALL is the last section
             if (header.getEmotePickerSection() == EmotePickerSection.ALL) {
@@ -55,21 +76,21 @@ public class EmotePicker {
 
         if (Emotes.channelEmotesBTTV.containsKey(channel)) {
             EmoteUiSet set = getUiSet(Res.strings.bttv_emote_picker_channel_bttv, EmotePickerSection.CHANNEL, getChannelBttvEmotes());
-            if (!set.getEmotes().isEmpty()) {
+            if (!set.emotes.isEmpty()) {
                 original.add(set);
             }
         }
 
         if (Emotes.channelEmotesFFZ.containsKey(channel)) {
             EmoteUiSet set = getUiSet(Res.strings.bttv_emote_picker_channel_ffz, EmotePickerSection.CHANNEL, getChannelFFZEmotes());
-            if (!set.getEmotes().isEmpty()) {
+            if (!set.emotes.isEmpty()) {
                 original.add(set);
             }
         }
 
         if (Emotes.channelEmotes7TV.containsKey(channel)) {
             EmoteUiSet set = getUiSet(Res.strings.bttv_emote_picker_channel_7tv, EmotePickerSection.CHANNEL, getChannel7TVEmotes());
-            if (!set.getEmotes().isEmpty()) {
+            if (!set.emotes.isEmpty()) {
                 original.add(set);
             }
         }
@@ -128,12 +149,11 @@ public class EmotePicker {
         EmoteHeaderUiModel header = new EmoteHeaderUiModel.EmoteHeaderStringResUiModel(
                 ResUtil.getResourceId(headerRes),
                 true,
-                section,
-                false,
-                0b1000,
-                null
+                section
         );
-        return new EmoteUiSet(header, emotes);
+        EmoteUiSet set = new EmoteUiSet(header, emotes);
+        OUR_SETS.add(set);
+        return set;
     }
 
     private static EmoteUiModel emoteToModel(Emote emote) {
@@ -141,7 +161,7 @@ public class EmotePicker {
         EmoteModel model = new EmoteModel.Generic(id, emote.code, emote.getAssetType(), EmoteModelType.OTHER);
 
         EmoteMessageInput input = new EmoteMessageInput(emote.code, id, false);
-        ClickedEmote clickedEmote = new ClickedEmote.Unlocked(model, input, null, null, 12, null);
+        ClickedEmote clickedEmote = new ClickedEmote.Unlocked(model, input, null, new ArrayList<>());
 
         return new EmoteUiModel(
                 id,

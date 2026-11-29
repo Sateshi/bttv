@@ -1,0 +1,26 @@
+# Confirmed class mapping Twitch 19.0.1 -> 32.2.0 (source of truth for porting/tools/match.py; MAPPING.md explains them)
+# old descriptor	new descriptor	confidence	evidence
+# Classes whose readable name is identical in both versions are implicit and not listed.
+Ltv/twitch/android/models/settings/SettingsDestination;	Lkhz;	high	enum names (Account, AddEmail, ChangePassword, CommunityGuidelines...)
+Ltv/twitch/chat/library/model/ChatMessageInfo;	Lu46;	high	toString strings (", badges=", ", flags=", ", messageTags=", ", numBitsSent=")
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteImageDescriptor;	Lmof;	high	enum names (ANIMATED, HEART, LOCKED, MODIFIABLE, NONE)
+Ltv/twitch/android/models/emotes/EmoteModelType;	Lvof;	high	enum names (BITS_BADGE_TIERS, FOLLOWER, OTHER, SUBSCRIPTIONS)
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection;	Ljqf;	high	enum names (ALL, CHANNEL, FREQUENTLY_USED)
+Ltv/twitch/android/models/emotes/EmoteModelAssetType;	Ltof;	high	enum names (ANIMATED, STATIC, UNKNOWN)
+Ltv/twitch/chat/library/model/AutoModFlags;	Lmw1;	high	toString "AutoModFlags(identityLevel=" ...
+Ltv/twitch/android/shared/emotes/models/EmoteMessageInput;	Lpof;	high	toString "EmoteMessageInput(code=", ", emoteId=", ", isFromRecentlyUsed="
+Ltv/twitch/android/shared/emotes/emotepicker/EmotePickerTrackingMetadata;	Lpqf;	high	toString "EmotePickerTrackingMetadata(emoteId=" ...
+Ltv/twitch/android/models/chomments/ChommentModel;	Lu27;	high	toString (", commenter=", ", contentOffsetSeconds=", ", createdAt=")
+Ltv/twitch/android/core/adapters/HeaderConfig;	Ll5k;	high	toString (", actionIconDrawable=", ", actionListener=", ", headerStyle=")
+Ltv/twitch/android/shared/messageinput/impl/ChatMessageInputViewDelegate$State;	Lt56;	high	toString "State(isVisible=", ", endButtonAction=", ", isChatTrayOpen="
+Ltv/twitch/android/feature/viewer/main/navigation/PersistentBannerPresenter$PersistentBanners;	Le9t;	high	enum names (EmailVerification, Update)
+Ltv/twitch/android/core/adapters/SectionHeaderDisplayConfig;	Loqy;	high	enum names (ALWAYS_SHOW, IF_CONTENT, NEVER_SHOW)
+Ltv/twitch/android/shared/ui/menus/SettingsPreferencesController$SettingsPreference;	Ldiz;	high	enum names (AdTracking, AdditionalAccountCreation, BackgroundAudio, BlockGiftedSubs...)
+Ltv/twitch/android/settings/main/MainSettingsPresenter;	Lpio;	high	extends mm2 (BaseSettingsPresenter), builds zf20(SubMenuModel) list with khz destinations; presenter of MainSettingsFragment (V1)
+Ltv/twitch/android/shared/settings/BaseSettingsPresenter;	Lmm2;	high	abstract, ctor (FragmentActivity=s, eic, lno), ArrayList of setting models, abstract u2():ciz (getNavController)
+Ltv/twitch/android/shared/ui/menus/subscription/SubMenuModel;	Lzf20;	high	ctor (String title, String, khz destination, int), added to mm2 list by pio
+Ltv/twitch/android/shared/settings/SettingsNavigationController;	Lciz;	high	interface, single method n(khz) = navigateTo(destination); returned by mm2.u2()
+Ltv/twitch/android/shared/ui/menus/core/MenuAdapterBinder;	Leic;	medium	2nd ctor param of mm2, like BaseSettingsPresenter(activity, adapterBinder, tracker)
+Ltv/twitch/android/shared/settings/SettingsTracker;	Llno;	medium	3rd ctor param of mm2
+Landroidx/fragment/app/FragmentActivity;	Landroidx/fragment/app/s;	high	androidx repackaged: first ctor param of mm2, requireActivity() result
+Landroidx/fragment/app/Fragment;	Landroidx/fragment/app/n;	high	androidx repackaged: declares requireActivity()

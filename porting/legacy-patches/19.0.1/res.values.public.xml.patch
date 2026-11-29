@@ -1,10 +1,9 @@
 diff --git a/res/values/public.xml b/res/values/public.xml
 --- a/res/values/public.xml
 +++ b/res/values/public.xml
-@@ -20546,4 +20546,98 @@
+@@ -20546,3 +20546,97 @@
      <public type="xml" name="file_paths" id="0x7f180002" />
      <public type="xml" name="image_share_filepaths" id="0x7f180003" />
-     <public type="xml" name="splits0" id="0x7f180004" />
 +    <!-- BTTV -->
 +    <!-- generate ids using `build-companion ids <path/to/this/file>` -->
 +    <!-- spacing must be exact, so just c&p a line and change name and type -->

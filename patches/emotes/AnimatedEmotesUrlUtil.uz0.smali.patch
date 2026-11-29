@@ -1,0 +1,27 @@
+diff --git a/smali_classes5/uz0.smali b/smali_classes5/uz0.smali
+--- a/smali_classes5/uz0.smali
++++ b/smali_classes5/uz0.smali
+@@ -190,6 +190,23 @@
+ 
+     .line 43
+     :goto_2
++    # BTTV
++    #  BTTV/FFZ/7TV emotes ("BTTV-<id>" tokens) use their own cdn url
++    invoke-static {p2, p3}, Lbttv/emote/EmoteUrlUtil;->getEmoteUrl(Ljava/lang/String;Lsz0;)Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :bttv_not_bttv
++
++    new-instance p4, Ltz0;
++
++    invoke-direct {p4, v0, p3}, Ltz0;-><init>(Ljava/lang/String;Lsz0;)V
++
++    return-object p4
++
++    :bttv_not_bttv
++    # /BTTV
++
+     new-instance p4, Ltz0;
+ 
+     .line 44

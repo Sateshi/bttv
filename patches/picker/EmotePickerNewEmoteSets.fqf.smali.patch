@@ -1,0 +1,18 @@
+diff --git a/smali_classes5/fqf.smali b/smali_classes5/fqf.smali
+--- a/smali_classes5/fqf.smali
++++ b/smali_classes5/fqf.smali
+@@ -13,6 +13,14 @@
+ .method public constructor <init>(Ljava/util/List;Z)V
+     .locals 0
+ 
++    # BTTV
++    #  NewEmoteSets: add the BTTV/FFZ/7TV emote sets to the emote picker
++    #  (the list goes to the picker state and to the view action)
++    invoke-static {p1}, Lbttv/api/EmotePicker;->extendSets(Ljava/util/List;)Ljava/util/List;
++
++    move-result-object p1
++    # /BTTV
++
+     .line 1
+     invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 

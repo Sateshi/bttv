@@ -1,0 +1,30 @@
+diff --git a/smali_classes5/u46.smali b/smali_classes5/u46.smali
+--- a/smali_classes5/u46.smali
++++ b/smali_classes5/u46.smali
+@@ -12,11 +12,11 @@
+ 
+ .field public final d:I
+ 
+-.field public final e:Ljava/util/List;
++.field public e:Ljava/util/List; # BTTV: not final, Tokenizer replaces the tokens
+ 
+-.field public final f:Ljava/util/List;
++.field public f:Ljava/util/List; # BTTV: not final, Badges adds BTTV/FFZ badges
+ 
+-.field public final g:Ljava/lang/String;
++.field public g:Ljava/lang/String; # BTTV: not final, messageType for highlights/blocklist
+ 
+ .field public final h:Ljava/util/Map;
+ 
+@@ -66,6 +66,11 @@
+     .line 57
+     iput-object p10, p0, Lu46;->j:Lgnz;
+ 
++    # BTTV
++    #  add BTTV/FFZ/7TV emotes (and highlight/blocklist) to every chat message
++    invoke-static {p0}, Lbttv/Tokenizer;->retokenizeChatMessageInfo(Lu46;)V
++    # /BTTV
++
+     return-void
+ .end method
+ 

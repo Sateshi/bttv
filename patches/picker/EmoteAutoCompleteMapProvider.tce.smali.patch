@@ -1,0 +1,17 @@
+diff --git a/smali_classes4/tce.smali b/smali_classes4/tce.smali
+--- a/smali_classes4/tce.smali
++++ b/smali_classes4/tce.smali
+@@ -646,6 +646,13 @@
+     .line 282
+     check-cast p1, Ljava/util/List;
+ 
++    # BTTV
++    #  add the BTTV/FFZ/7TV emotes to the chat input autocomplete
++    invoke-static {p1}, Lbttv/api/Autocomplete;->withOurEmotes(Ljava/util/List;)Ljava/util/List;
++
++    move-result-object p1
++    # /BTTV
++
+     .line 283
+     .line 284
+     invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;

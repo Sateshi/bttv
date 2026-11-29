@@ -1,0 +1,15 @@
+diff --git a/smali_classes5/fqo.smali b/smali_classes5/fqo.smali
+--- a/smali_classes5/fqo.smali
++++ b/smali_classes5/fqo.smali
+@@ -528,6 +528,11 @@
+     .line 124
+     move-result-object v0
+ 
++    # BTTV
++    #  BTTV section of the stream settings ("Options" of the player)
++    invoke-static {v0}, Lbttv/api/ChatSettingsSheet;->fill(Landroid/view/View;)V
++    # /BTTV
++
+     .line 125
+     new-instance v1, Lc220;
+ 

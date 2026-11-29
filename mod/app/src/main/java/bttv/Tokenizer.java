@@ -196,6 +196,169 @@ public class Tokenizer {
         }
     }
 
+    /**
+     * Twitch 32.2.0: called at the end of the ChatMessageInfo constructor
+     * (patches/emotes/u46.smali.patch), so every chat message gets the
+     * BTTV/FFZ/7TV emotes before Twitch renders it. Must never throw.
+     *
+     * @noinspection unused
+     */
+    public static void retokenizeChatMessageInfo(ChatMessageInfo info) {
+        try {
+            if (info == null || info.tokens == null) {
+                return;
+            }
+            retokenizeLiveChatMessage(info);
+        } catch (Throwable t) {
+            Log.e("LBTTV", "retokenizeChatMessageInfo failed", t);
+        }
+        bttv.api.Badges.addToChatMessageInfo(info);
+    }
+
+    /**
+     * Twitch 32.2.0: tokens of any message model (live chat, VOD chat replay)
+     * right after ChatMessageInterface.getTokens() in o86.b. Returns a new
+     * list with the emotes, or the original one. Idempotent, never throws.
+     *
+     * @noinspection unused
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public static List retokenizeTokens(List tokens) {
+        try {
+            if (tokens == null || tokens.isEmpty()) {
+                return tokens;
+            }
+            for (Object token : tokens) {
+                if (token instanceof tv.twitch.android.shared.chat.pub.messages.data.MessageToken) {
+                    return retokenizeReplayTokens(tokens);
+                }
+            }
+            return retokenizeLibraryTokens(tokens);
+        } catch (Throwable t) {
+            Log.e("LBTTV", "retokenizeTokens failed", t);
+            return tokens;
+        }
+    }
+
+    /**
+     * Twitch 32.2.0, o86.b: tokens of tv.twitch.android.shared.chat.pub.messages.data
+     * (TextToken(text, flags), EmoticonToken(text, id)), e.g. VOD chat replay.
+     */
+    private static List<Object> retokenizeReplayTokens(List<Object> tokens) {
+        Context ctx = Data.ctx;
+        int channel = Data.currentBroadcasterId;
+        if (!Emotes.channelHasEmotes(ctx, channel)) {
+            return tokens;
+        }
+        ArrayList<Object> newTokens = new ArrayList<>(tokens.size() + 10);
+        boolean changed = false;
+        for (Object token : tokens) {
+            if (!(token instanceof tv.twitch.android.shared.chat.pub.messages.data.MessageToken.TextToken)) {
+                newTokens.add(token);
+                continue;
+            }
+            tv.twitch.android.shared.chat.pub.messages.data.MessageToken.TextToken textToken =
+                    (tv.twitch.android.shared.chat.pub.messages.data.MessageToken.TextToken) token;
+            String text = textToken.getText();
+            if (text == null || text.trim().isEmpty()) {
+                newTokens.add(token);
+                continue;
+            }
+            StringBuilder current = new StringBuilder();
+            int i = 0;
+            while (i < text.length()) {
+                int end = text.indexOf(' ', i);
+                if (end == -1) {
+                    end = text.length();
+                }
+                String word = text.substring(i, end);
+                Emote emote = word.isEmpty() ? null : Emotes.getEmote(ctx, word, channel);
+                if (emote == null) {
+                    current.append(word);
+                } else {
+                    if (current.length() > 0) {
+                        newTokens.add(new tv.twitch.android.shared.chat.pub.messages.data.MessageToken.TextToken(current.toString(), textToken.getFlags()));
+                        current.setLength(0);
+                    }
+                    newTokens.add(new tv.twitch.android.shared.chat.pub.messages.data.MessageToken.EmoticonToken(word, "BTTV-" + emote.id));
+                    changed = true;
+                }
+                if (end < text.length()) {
+                    current.append(' ');
+                }
+                i = end + 1;
+            }
+            if (current.length() > 0) {
+                newTokens.add(new tv.twitch.android.shared.chat.pub.messages.data.MessageToken.TextToken(current.toString(), textToken.getFlags()));
+            }
+        }
+        return changed ? newTokens : tokens;
+    }
+
+    /** chat library tokens (MessageToken dpp: TextToken bpp, EmoteToken yop) */
+    private static List<tv.twitch.chat.library.model.MessageToken> retokenizeLibraryTokens(List<tv.twitch.chat.library.model.MessageToken> tokens) {
+        try {
+            Context ctx = Data.ctx;
+            int channel = Data.currentBroadcasterId;
+            if (!Emotes.channelHasEmotes(ctx, channel)) {
+                return tokens;
+            }
+            ArrayList<tv.twitch.chat.library.model.MessageToken> newTokens = new ArrayList<>(tokens.size() + 10);
+            boolean changed = false;
+            for (tv.twitch.chat.library.model.MessageToken token : tokens) {
+                if (!isTextToken(token)) {
+                    if (isEmoteToken(token) && !newTokens.isEmpty()) {
+                        tv.twitch.chat.library.model.MessageToken prev = newTokens.get(newTokens.size() - 1);
+                        if (prev != null && !endsWithSpace(prev) && !isEmoteToken(prev) && isTextToken(prev)) {
+                            newTokens.add(new tv.twitch.chat.library.model.MessageToken.TextToken(" ", new tv.twitch.chat.library.model.AutoModFlags(0, 0, 0, 0)));
+                            changed = true;
+                        }
+                    }
+                    newTokens.add(token);
+                    continue;
+                }
+                tv.twitch.chat.library.model.MessageToken.TextToken textToken = (tv.twitch.chat.library.model.MessageToken.TextToken) token;
+                String text = textToken.getText();
+                if (text == null || text.trim().isEmpty()) {
+                    newTokens.add(token);
+                    continue;
+                }
+                // split on spaces but keep them, so the text is unchanged when no emote is found
+                StringBuilder current = new StringBuilder();
+                int i = 0;
+                while (i < text.length()) {
+                    int end = text.indexOf(' ', i);
+                    if (end == -1) {
+                        end = text.length();
+                    }
+                    String word = text.substring(i, end);
+                    Emote emote = word.isEmpty() ? null : Emotes.getEmote(ctx, word, channel);
+                    if (emote == null) {
+                        current.append(word);
+                    } else {
+                        if (current.length() > 0) {
+                            newTokens.add(new tv.twitch.chat.library.model.MessageToken.TextToken(current.toString(), textToken.getFlags()));
+                            current.setLength(0);
+                        }
+                        newTokens.add(new tv.twitch.chat.library.model.MessageToken.EmoteToken(word, "BTTV-" + emote.id));
+                        changed = true;
+                    }
+                    if (end < text.length()) {
+                        current.append(' ');
+                    }
+                    i = end + 1;
+                }
+                if (current.length() > 0) {
+                    newTokens.add(new tv.twitch.chat.library.model.MessageToken.TextToken(current.toString(), textToken.getFlags()));
+                }
+            }
+            return changed ? newTokens : tokens;
+        } catch (Throwable t) {
+            Log.e("LBTTV", "retokenizeTokens failed", t);
+            return tokens;
+        }
+    }
+
     public static void retokenizeLiveChatMessage(ChatMessageInfo info) {
         Context ctx = Data.ctx;
         int channel = Data.currentBroadcasterId;
@@ -206,14 +369,13 @@ public class Tokenizer {
         boolean shouldBlock = false;
 
         for (tv.twitch.chat.library.model.MessageToken token : info.tokens) {
-            Log.d("LBTTV", "retokenizeLiveChatMessage: " + token);
             if (!isTextToken(token)) {
                 if (isEmoteToken(token) && !newTokens.isEmpty()) {
                     tv.twitch.chat.library.model.MessageToken prevToken = newTokens.get(newTokens.size() - 1);
                     if (prevToken != null && !endsWithSpace(prevToken)) {
                         tv.twitch.chat.library.model.MessageToken.TextToken spaceToken = new tv.twitch.chat.library.model.MessageToken.TextToken(
                                 " ",
-                                new tv.twitch.chat.library.model.AutoModFlags()
+                                new tv.twitch.chat.library.model.AutoModFlags(0, 0, 0, 0)
                         );
                         newTokens.add(spaceToken);
                     }

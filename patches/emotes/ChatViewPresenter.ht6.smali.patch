@@ -1,0 +1,15 @@
+diff --git a/smali_classes5/ht6.smali b/smali_classes5/ht6.smali
+--- a/smali_classes5/ht6.smali
++++ b/smali_classes5/ht6.smali
+@@ -7475,6 +7475,11 @@
+ .method public final t2(Ltv/twitch/android/models/channel/ChannelInfo;Ljava/lang/String;Ltv/twitch/android/models/streams/StreamType;)V
+     .locals 3
+ 
++    # BTTV
++    #  ChatViewPresenter.setChannel: load the channel's BTTV/FFZ/7TV emotes
++    invoke-static {p1}, Lbttv/Data;->setCurrentBroadcasterId(Ltv/twitch/android/models/channel/ChannelInfo;)V
++    # /BTTV
++
+     .line 1
+     invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 

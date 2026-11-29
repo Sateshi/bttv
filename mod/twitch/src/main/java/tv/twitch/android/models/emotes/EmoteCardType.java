@@ -19,6 +19,9 @@ public abstract class EmoteCardType {
             this();
         }
         public static class Global extends GenericEmoteCardType {
+            /** Twitch 32.2.0: Kotlin object, singleton field (obfuscation.map) */
+            public static Global INSTANCE;
+
             public Global() {
                 super(null);
             }

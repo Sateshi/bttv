@@ -57,12 +57,12 @@ public class SleepTimer {
         final int[] selected = new int[]{ -1 }; // has to be final, but we need mutability
 
         CharSequence[] items = new CharSequence[]{
-                "5 minutes",
-                "10 minutes",
-                "15 minutes",
-                "30 minutes",
-                "45 minutes",
-                "1 hour",
+                "5 min",
+                "10 min",
+                "15 min",
+                "30 min",
+                "45 min",
+                "60 min",
         };
 
         int[] minutes = new int[]{ 5, 10, 15, 30, 45, 60 };
@@ -75,6 +75,7 @@ public class SleepTimer {
                 selected[0] = index;
                 if (selected[0] != -1) {
                     scheduleStop(minutes[selected[0]]);
+                    android.widget.Toast.makeText(context, items[selected[0]], android.widget.Toast.LENGTH_SHORT).show();
                 }
             }
         });

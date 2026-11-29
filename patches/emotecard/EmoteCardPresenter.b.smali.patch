@@ -1,0 +1,58 @@
+diff --git a/smali_classes5/tv/twitch/android/shared/chat/emotecard/b.smali b/smali_classes5/tv/twitch/android/shared/chat/emotecard/b.smali
+--- a/smali_classes5/tv/twitch/android/shared/chat/emotecard/b.smali
++++ b/smali_classes5/tv/twitch/android/shared/chat/emotecard/b.smali
+@@ -837,6 +837,28 @@
+ 
+     .line 11
+     :cond_0
++    # BTTV
++    #  BTTV/FFZ/7TV emotes: build the card ourselves instead of asking GQL,
++    #  and hand it to the same callback as the network response (qw8 case 0x1c)
++    invoke-static {p1}, Lbttv/api/EmoteCard;->getResponse(Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    if-eqz v0, :bttv_not_ours
++
++    new-instance v1, Lqw8;
++
++    const/16 v2, 0x1c
++
++    invoke-direct {v1, v2, p0, p2, p3}, Lqw8;-><init>(ILjava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V
++
++    invoke-interface {v1, v0}, Lkotlin/jvm/functions/Function1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
++
++    return-void
++
++    :bttv_not_ours
++    # /BTTV
++
+     iget-object v0, p0, Ltv/twitch/android/shared/chat/emotecard/b;->n:Lvkf;
+ 
+     .line 12
+@@ -1545,6 +1567,25 @@
+ 
+     .line 309
+     :goto_2
++    # BTTV
++    #  description of BTTV/FFZ/7TV emotes ("7TV emote added by ...")
++    invoke-virtual {p1}, Lxue;->A()Ljava/lang/String;
++
++    move-result-object v3
++
++    invoke-static {v3}, Lbttv/api/EmoteCard;->getDescription(Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v3
++
++    if-eqz v3, :bttv_twitch_description
++
++    invoke-static {v3}, Ltv/twitch/android/core/strings/e;->c(Ljava/lang/String;)Ltv/twitch/android/core/strings/StringResource;
++
++    move-result-object v2
++
++    :bttv_twitch_description
++    # /BTTV
++
+     invoke-virtual {p1}, Lxue;->A()Ljava/lang/String;
+ 
+     .line 310

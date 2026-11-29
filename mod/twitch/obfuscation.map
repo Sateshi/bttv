@@ -1,0 +1,104 @@
+# Obfuscated names of the stubbed Twitch classes, for Twitch 32.2.0 (versionCode 3202006).
+#
+# Applied by mod/tools/remap.py to the mod's smali (./buildsource) so the Java
+# code can keep using the readable stubs of mod/twitch. How each entry was
+# found: porting/MAPPING.md. Classes whose name is not obfuscated in 32.2.0
+# (ChannelInfo, Tuid, StreamModel, EmoteUrlUtil...) need no entry.
+#
+# <readable class> -> <obfuscated class>
+#     <member>(<readable descriptor>) -> <obfuscated member name>
+
+# --- chat messages (emotes) ---
+Ltv/twitch/chat/library/model/ChatMessageInfo; -> Lu46;
+    tokens:Ljava/util/List; -> e
+    messageType:Ljava/lang/String; -> g
+    userInfo:Ltv/twitch/chat/library/model/ChatUserInfo; -> a
+    badges:Ljava/util/List; -> f
+Ltv/twitch/chat/library/model/ChatUserInfo; -> Lvr6;
+    userId:Ljava/lang/String; -> e
+Ltv/twitch/chat/library/model/ChatMessageBadge; -> Lc36;
+    name:Ljava/lang/String; -> a
+    version:Ljava/lang/String; -> b
+
+Ltv/twitch/chat/library/model/MessageToken; -> Ldpp;
+Ltv/twitch/chat/library/model/MessageToken$TextToken; -> Lbpp;
+    getText()Ljava/lang/String; -> b
+    getFlags()Ltv/twitch/chat/library/model/AutoModFlags; -> a
+Ltv/twitch/chat/library/model/MessageToken$EmoteToken; -> Lyop;
+    getText()Ljava/lang/String; -> b
+    getId()Ljava/lang/String; -> a
+Ltv/twitch/chat/library/model/AutoModFlags; -> Lmw1;
+
+# --- emote urls ---
+Ltv/twitch/android/shared/emotes/utils/AnimatedEmotesUrlUtil; -> Luz0;
+Ltv/twitch/android/shared/emotes/utils/AnimatedEmotesUrlUtil$EmoteUrlAnimationSetting; -> Lsz0;
+    STATIC:Ltv/twitch/android/shared/emotes/utils/AnimatedEmotesUrlUtil$EmoteUrlAnimationSetting; -> STATIC
+    DEFAULT:Ltv/twitch/android/shared/emotes/utils/AnimatedEmotesUrlUtil$EmoteUrlAnimationSetting; -> DEFAULT
+Ltv/twitch/android/shared/emotes/utils/AnimatedEmotesUrlUtil$EmoteUrlDetails; -> Ltz0;
+Ltv/twitch/android/models/emotes/EmoteModelAssetType; -> Ltof;
+    ANIMATED:Ltv/twitch/android/models/emotes/EmoteModelAssetType; -> ANIMATED
+    STATIC:Ltv/twitch/android/models/emotes/EmoteModelAssetType; -> STATIC
+Ltv/twitch/android/models/emotes/EmoteModelType; -> Lvof;
+    OTHER:Ltv/twitch/android/models/emotes/EmoteModelType; -> OTHER
+
+# --- emote picker ---
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteUiSet; -> Lhtf;
+    header:Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteHeaderUiModel; -> a
+    emotes:Ljava/util/List; -> b
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteHeaderUiModel; -> Lr2f;
+    getEmotePickerSection()Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection; -> r
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteHeaderUiModel$EmoteHeaderStringResUiModel; -> Llof;
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection; -> Ljqf;
+    ALL:Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection; -> ALL
+    CHANNEL:Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection; -> CHANNEL
+    FREQUENTLY_USED:Ltv/twitch/android/shared/emotes/emotepicker/models/EmotePickerSection; -> FREQUENTLY_USED
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteUiModel; -> Lgtf;
+Ltv/twitch/android/shared/emotes/emotepicker/models/ClickedEmote; -> Lnta0;
+Ltv/twitch/android/shared/emotes/emotepicker/models/ClickedEmote$Unlocked; -> Lha7;
+Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteImageDescriptor; -> Lmof;
+    NONE:Ltv/twitch/android/shared/emotes/emotepicker/models/EmoteImageDescriptor; -> NONE
+Ltv/twitch/android/models/emotes/EmoteModel; -> Lsof;
+Ltv/twitch/android/models/emotes/EmoteModel$Generic; -> Lqof;
+Ltv/twitch/android/shared/emotes/models/EmoteMessageInput; -> Lpof;
+Ltv/twitch/android/shared/emotes/emotepicker/EmotePickerTrackingMetadata; -> Lpqf;
+
+# --- autocomplete ---
+Ltv/twitch/android/models/emotes/EmoteSet; -> Lzrf;
+    getEmotes()Ljava/util/List; -> a
+    getSetId()Ljava/lang/String; -> b
+Ltv/twitch/android/models/emotes/EmoteSet$GenericEmoteSet; -> Lvrf;
+    getEmotes()Ljava/util/List; -> a
+    getSetId()Ljava/lang/String; -> b
+
+# --- badges ---
+Ltv/twitch/android/shared/chat/pub/messages/ui/ChatMessageInterface; -> Lc66;
+    getUserId()Ltv/twitch/android/models/Tuid; -> getUserId
+    getBadges()Ljava/util/List; -> getBadges
+    getDisplayName()Ljava/lang/String; -> getDisplayName
+    getUserName()Ljava/lang/String; -> getUserName
+
+# --- split chat ---
+Ltv/twitch/android/core/adapters/RecyclerAdapterItem; -> Lorw;
+Ltv/twitch/android/core/adapters/RecyclerAdapterItemLocator; -> Lprw;
+    getItemAtPosition(I)Ltv/twitch/android/core/adapters/RecyclerAdapterItem; -> b
+
+# --- emote card ---
+Ltv/twitch/android/models/emotes/EmoteCardModel; -> Lxue;
+Ltv/twitch/android/models/emotes/EmoteCardModel$GenericEmoteCardModel; -> Lhlf;
+Ltv/twitch/android/models/emotes/EmoteCardModelResponse; -> Lmlf;
+Ltv/twitch/android/models/emotes/EmoteCardModelResponse$Success; -> Lllf;
+Ltv/twitch/android/models/emotes/EmoteCardType; -> Lfwe;
+Ltv/twitch/android/models/emotes/EmoteCardType$GenericEmoteCardType; -> Lonf;
+Ltv/twitch/android/models/emotes/EmoteCardType$GenericEmoteCardType$Global; -> Lknf;
+    INSTANCE:Ltv/twitch/android/models/emotes/EmoteCardType$GenericEmoteCardType$Global; -> a
+
+# --- anon chat (IRC client) ---
+Ltv/twitch/android/shared/chat/irc/ChatIrcClient; -> Lsp5;
+    setActiveUser(Ltv/twitch/android/shared/chat/irc/LoggedInUser;)V -> m
+Ltv/twitch/android/shared/chat/irc/LoggedInUser; -> Ls8o;
+    userId:Ljava/lang/String; -> a
+    displayName:Ljava/lang/String; -> b
+    username:Ljava/lang/String; -> c
+    oauthToken:Ljava/lang/String; -> d
+Ltv/twitch/android/shared/chat/irc/AnonymousUsers; -> Ligr;
+    anonymousUser()Ltv/twitch/android/shared/chat/irc/LoggedInUser; -> d

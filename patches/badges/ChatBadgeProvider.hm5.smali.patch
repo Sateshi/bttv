@@ -1,0 +1,23 @@
+diff --git a/smali_classes2/hm5.smali b/smali_classes2/hm5.smali
+--- a/smali_classes2/hm5.smali
++++ b/smali_classes2/hm5.smali
+@@ -312,6 +312,19 @@
+     .line 7
+     invoke-virtual {p2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+ 
++    # BTTV
++    #  BTTV/FFZ/Chatterino badges (added by Badges.withOurBadges) have their own url
++    invoke-static {p1, p2}, Lbttv/api/Badges;->getUrl(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
++
++    move-result-object v0
++
++    if-eqz v0, :bttv_not_bttv
++
++    return-object v0
++
++    :bttv_not_bttv
++    # /BTTV
++
+     .line 8
+     .line 9
+     .line 10

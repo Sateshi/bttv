@@ -1,5 +1,18 @@
 # Changelog
 
+# 0.50.0-beta
+- rebase to Twitch v32.2.0 (heavily obfuscated by R8: the mod keeps readable stubs and renames them at build time, see `mod/twitch/obfuscation.map`)
+- BTTV/FFZ/7TV emotes in the live chat and in the VOD chat replay, wide emotes, animated 7TV emotes (as GIF)
+- emote picker (channel and global BTTV/FFZ/7TV sets) and emote autocomplete
+- emote card for BTTV/FFZ/7TV emotes ("7TV emote added by ...")
+- channel points auto-claim
+- split chat (live and VOD replay), anonymous chat, sleep timer
+- BTTV/FFZ/Chatterino badges, show deleted messages (not verified on a device yet)
+- BTTV settings: dedicated screen (entry "BTTV" in Twitch's settings) and a BTTV section in the player options
+- updater checks the releases of this fork (Sateshi/bttv)
+- installs next to the official Twitch app (package `tv.twitch.bttvandroid.app`)
+- build: apktool 3.0.3, split bundles merged with APKEditor, Docker image refreshed
+
 # 0.43.2-beta - authored by [@Zerwin](https://github.com/Zerwin)
 - fix issue which prevented bttv-settings from being persisted
 - fix broken split chat

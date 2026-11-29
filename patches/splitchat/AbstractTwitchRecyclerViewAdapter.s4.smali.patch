@@ -1,0 +1,30 @@
+diff --git a/smali_classes4/s4.smali b/smali_classes4/s4.smali
+--- a/smali_classes4/s4.smali
++++ b/smali_classes4/s4.smali
+@@ -164,7 +164,11 @@
+ .end method
+ 
+ .method public final m(Landroidx/recyclerview/widget/i;I)V
+-    .locals 0
++    .locals 2
++
++    # BTTV: the adapter, p0 is reused below
++    move-object v0, p0
++    # /BTTV
+ 
+     .line 1
+     check-cast p1, Lt4;
+@@ -193,6 +197,13 @@
+     .line 13
+     .line 14
+     :cond_0
++    # BTTV
++    #  split chat: tint every other chat message (generic onBindViewHolder)
++    iget-object v1, p1, Landroidx/recyclerview/widget/i;->a:Landroid/view/View;
++
++    invoke-static {v0, p2, v1}, Lbttv/api/SplitChat;->onBind(Ljava/lang/Object;ILandroid/view/View;)V
++    # /BTTV
++
+     return-void
+ .end method
+ 

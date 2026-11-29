@@ -1,12 +1,18 @@
 /**
- * This file is a stub, so javac does not throw errors,
- * it is not used in the actual patch.
+ * Stub. Twitch 32.2.0 keeps this class unobfuscated: the badges of
+ * ChatMessageInterface.getBadges() (VOD chat replay, o86.b).
  */
 package tv.twitch.android.models.chat;
 
 public class MessageBadge {
-    public MessageBadge(String name, String version) {}
-    public final java.lang.String component1() {
+    public MessageBadge(String name, String version) {
+    }
+
+    public final String getName() {
+        return null;
+    }
+
+    public final String getVersion() {
         return null;
     }
 }

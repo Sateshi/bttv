@@ -1,29 +1,22 @@
 package bttv.api;
 
 import android.util.Log;
-
-import androidx.recyclerview.widget.RecyclerView.ViewHolder;
-
-import tv.twitch.android.core.adapters.RecyclerAdapterItem;
+import android.view.View;
 
 public class SplitChat {
     private final static String TAG = "LBTTVSplitChat";
 
-    public static void setBackgroundColor(int position, ViewHolder viewHolder) {
+    /**
+     * Twitch 32.2.0: end of the generic onBindViewHolder (r4.m / s4.m).
+     * adapter implements RecyclerAdapterItemLocator (prw). Never throws.
+     *
+     * @noinspection unused
+     */
+    public static void onBind(Object adapter, int position, View itemView) {
         try {
-            bttv.SplitChat.setBackgroundColor(position, viewHolder);
+            bttv.SplitChat.onBind(adapter, position, itemView);
         } catch (Throwable t) {
-            Log.e(TAG, "setBackgroundColor: ", t);
+            Log.e(TAG, "onBind: ", t);
         }
     }
-
-    /** Called in ChannelChatAdapter.addItems() */
-    public static void removedNMessages(int n) {
-        try {
-            bttv.SplitChat.removedNMessages(n);
-        } catch (Throwable t) {
-            Log.e(TAG, "removedNMessages: ", t);
-        }
-    }
-
 }

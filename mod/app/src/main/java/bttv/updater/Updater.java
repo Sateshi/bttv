@@ -19,24 +19,16 @@ import bttv.Network;
 import bttv.Res;
 import bttv.ResUtil;
 import bttv.settings.Settings;
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.Response;
-import okhttp3.ResponseBody;
-import tv.twitch.android.feature.viewer.main.navigation.PersistentBannerPresenter;
-import tv.twitch.android.feature.viewer.main.navigation.PersistentBannerPresenter.PersistentBannerPresenterListener;
 
 public class Updater {
     private static final String GH_API_HOST = "https://api.github.com";
+    /** GitHub repository whose latest (non-draft, non-prerelease) release is offered */
+    public static final String GH_REPO = "Sateshi/bttv";
 
     public static void manuallyCheckForUpdates(final Activity activity) {
         ManualUpdateListener listener = new ManualUpdateListener(activity);
         listener.onStart();
         checkForUpdates(activity, listener, true);
-    }
-
-    public static void checkForUpdates(final Activity activity, final PersistentBannerPresenter presenter) {
-        checkForUpdates(activity, new UIListener(activity, presenter), false);
     }
 
     public static void checkForUpdates(@NonNull final Context context, @NonNull final UpdateCallbackListener listener, boolean manual) {
@@ -45,24 +37,29 @@ public class Updater {
             return;
         }
         Log.d("LBTTVUpdated", "Checking for updates...");
-        Network.get(GH_API_HOST + "/repos/bttv-android/bttv/releases/latest", new Callback() {
+        Network.get(GH_API_HOST + "/repos/" + GH_REPO + "/releases/latest", new Network.Callback() {
             @Override
-            public void onFailure(@NonNull Call call, @NonNull IOException e) {
+            public void onFailure(@NonNull IOException e) {
                 Log.e("LBTTVNetworkFail", "Update Call failed", e);
-                Log.e("LBTTVNetworkFail", call.toString());
                 listener.onError(e);
             }
 
             @Override
-            public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-                try (ResponseBody responseBody = response.body()) {
+            public void onResponse(@NonNull Network.Response response) throws IOException {
+                try (Network.Response responseBody = response.body()) {
+                    if (response.code == 404) {
+                        // the repository has no published release yet
+                        Log.d("LBTTVUpdate", "no release in " + GH_REPO);
+                        listener.onNoUpdate();
+                        return;
+                    }
                     if (!response.isSuccessful())
                         throw new IOException("Unexpected code " + response);
 
                     String str = responseBody.string();
                     JSONObject json = new JSONObject(str);
                     String tagName = json.getString("tag_name");
-                    if (tagName.equals(Data.getBttvVersion(context))) {
+                    if (!isNewer(tagName, Data.getBttvVersion(context))) {
                         Log.d("LBTTVUpdate",
                                 "app up-to-date (version: , " + Data.getBttvVersion(context) + " gh: " + tagName + ")");
                         listener.onNoUpdate();
@@ -80,8 +77,9 @@ public class Updater {
 
                     listener.onUpdate(tagName, body, apkUrl, json.getString("html_url"));
 
-                } catch (JSONException e) {
-                    e.printStackTrace();
+                } catch (Exception e) {
+                    // Network only logs what a callback throws: the listener must hear about it
+                    Log.e("LBTTVUpdate", "update check failed", e);
                     listener.onError(e);
                 }
             }
@@ -89,12 +87,42 @@ public class Updater {
         });
     }
 
+    /**
+     * true when release tag {@code remote} (e.g. "v0.51.0-beta") is a newer version than
+     * {@code local}. Numbers are compared component by component; on equal numbers a
+     * release without suffix is newer than one with a suffix ("-beta").
+     */
+    static boolean isNewer(String remote, String local) {
+        if (remote == null) return false;
+        if (local == null) return true;
+        String[] r = remote.replaceFirst("^v", "").split("-", 2);
+        String[] l = local.replaceFirst("^v", "").split("-", 2);
+        String[] rn = r[0].split("\\.");
+        String[] ln = l[0].split("\\.");
+        for (int i = 0; i < Math.max(rn.length, ln.length); i++) {
+            int a = i < rn.length ? parse(rn[i]) : 0;
+            int b = i < ln.length ? parse(ln[i]) : 0;
+            if (a != b) return a > b;
+        }
+        return r.length == 1 && l.length == 2;
+    }
+
+    private static int parse(String s) {
+        try {
+            return Integer.parseInt(s);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
     private static String extractApkUrl(JSONObject json) throws JSONException {
         JSONArray assets = json.getJSONArray("assets");
         for (int i = 0; i < assets.length(); i++) {
             JSONObject asset = assets.getJSONObject(i);
-            String mime = asset.getString("content_type");
-            if (mime.equals("application/vnd.android.package-archive")) {
+            String mime = asset.optString("content_type");
+            String name = asset.optString("name");
+            // the content type depends on the uploader: also accept a .apk name
+            if (mime.equals("application/vnd.android.package-archive") || name.toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
                 return asset.getString("browser_download_url");
             }
         }
@@ -115,56 +143,6 @@ public class Updater {
         void onUpdate(final String newVersion, final String body, final String apkUrl, final String htmlUrl);
 
         void onError(final Throwable error);
-    }
-
-    /** Shows update bar when update found, triggered automatically when the app is started */
-    private static class UIListener implements UpdateCallbackListener {
-        final Activity activity;
-        final PersistentBannerPresenter presenter;
-
-        public UIListener(final Activity activity, final PersistentBannerPresenter presenter) {
-            this.activity = activity;
-            this.presenter = presenter;
-        }
-
-        @Override
-        public void onNoUpdate() {
-        }
-
-        @Override
-        public void onUpdate(String newVersion, String body, String apkUrl, String htmlUrl) {
-            activity.runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    presenter.setListener(new PersistentBannerPresenterListener() {
-
-                        @Override
-                        public void installBannerShown() {
-                            Log.d("LBTTVUpdater", "Shown prompt");
-                        }
-
-                        @Override
-                        public void installUpdate() {
-                            Log.d("LBTTVUpdater", "user requested install");
-                            presenter.setShouldShowUpdateBanner(false);
-                            activity.startActivity(updateActivityIndent(activity, newVersion, body, apkUrl));
-                        }
-
-                        @Override
-                        public void updateDismissed() {
-                            Log.d("LBTTVUpdater", "user dismissed prompt");
-                        }
-
-                    });
-                    presenter.setShouldShowUpdateBanner(true);
-                }
-            });
-        }
-
-        @Override
-        public void onError(Throwable error) {
-            Log.e("LBTTVUpdaterUIListener", "an error has occurred while checking for updates", error);
-        }
     }
 
     private static class ManualUpdateListener implements UpdateCallbackListener {

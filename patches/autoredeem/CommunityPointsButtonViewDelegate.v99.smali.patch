@@ -1,0 +1,15 @@
+diff --git a/smali_classes5/v99.smali b/smali_classes5/v99.smali
+--- a/smali_classes5/v99.smali
++++ b/smali_classes5/v99.smali
+@@ -2289,6 +2289,11 @@
+     .line 682
+     invoke-virtual {v7, v2}, Landroid/view/View;->setOnClickListener(Landroid/view/View$OnClickListener;)V
+ 
++    # BTTV
++    #  auto-claim the channel points bonus (setting "AutoRedeemChannelPointsEnabled")
++    invoke-static {v7, v2}, Lbttv/ChannelPoints;->autoRedeem(Landroid/view/View;Landroid/view/View$OnClickListener;)V
++    # /BTTV
++
+     .line 683
+     .line 684
+     .line 685

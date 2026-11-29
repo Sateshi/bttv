@@ -14,11 +14,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.Response;
-import okhttp3.ResponseBody;
 import tv.twitch.android.models.chat.MessageBadge;
+import tv.twitch.chat.library.model.ChatMessageBadge;
 import tv.twitch.chat.library.model.ChatMessageInfo;
 
 public class Badges {
@@ -31,13 +28,22 @@ public class Badges {
     /*
     * Appends our badges to the list of badges if the user has any
     */
-    public static void appendToBadges(ChatMessageInfo chatMessageInfo, List<MessageBadge> originalBadges) {
-        String userId = String.valueOf(chatMessageInfo.getUserInfo().getUserId());
+    /** live chat: ChatMessageInfo.badges, a list of ChatMessageBadge (c36) */
+    public static void appendToBadges(ChatMessageInfo chatMessageInfo, List<Object> originalBadges) {
+        appendToBadges(chatMessageInfo.userInfo == null ? null : chatMessageInfo.userInfo.userId, originalBadges, true);
+    }
 
+    /**
+     * Appends the user's badges to the list. live: the list holds ChatMessageBadge
+     * (u46.f), otherwise MessageBadge (ChatMessageInterface.getBadges(), VOD replay).
+     */
+    public static void appendToBadges(String userId, List<Object> originalBadges, boolean live) {
+        if (userId == null) {
+            return;
+        }
         List<BTTVBadge> ourBadges = userToBadgesMap.get(userId);
 
         if (ourBadges == null) {
-            Log.d(TAG, "appendToBadges(" + userId + "): ourBadges: null");
             return;
         }
 
@@ -46,10 +52,12 @@ public class Badges {
         // FFZ supports overwriting badges, so we might have to remove badges from the list later
         ArrayList<String> keysToRemove = new ArrayList<>(1);
 
-        // Add new MessageBadges to list
         for (int i = 0; i < ourBadges.size(); i++) {
             BTTVBadge badge = ourBadges.get(i);
-            originalBadges.add(new MessageBadge(userId + "-" + i, BADGE_VERSION));
+            String name = userId + "-" + i;
+            if (indexOf(originalBadges, name) < 0) { // the message may go through two hooks
+                originalBadges.add(live ? new ChatMessageBadge(name, BADGE_VERSION) : new MessageBadge(name, BADGE_VERSION));
+            }
             if (badge.removes != null) {
                 keysToRemove.add(badge.removes);
             }
@@ -57,24 +65,38 @@ public class Badges {
 
         // Remove overwritten badges
         for (String key : keysToRemove) {
-            MessageBadge target = null;
-            for (MessageBadge badge : originalBadges) {
-                if (badge.component1().equalsIgnoreCase(key)) {
-                    target = badge;
-                    break;
-                }
-            }
-            if (target != null) {
-                originalBadges.remove(target);
+            int i = indexOf(originalBadges, key);
+            if (i >= 0) {
+                originalBadges.remove(i);
             }
         }
     }
 
+    private static int indexOf(List<Object> badges, String name) {
+        for (int i = 0; i < badges.size(); i++) {
+            String n = nameOf(badges.get(i));
+            if (n != null && n.equalsIgnoreCase(name)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static String nameOf(Object badge) {
+        if (badge instanceof ChatMessageBadge) {
+            return ((ChatMessageBadge) badge).name;
+        }
+        if (badge instanceof MessageBadge) {
+            return ((MessageBadge) badge).getName();
+        }
+        return null;
+    }
+
     public static String getUrl(int _channelId, String badgeName, String badgeVersion) {
-        Log.d(TAG, "getUrl(" + badgeName + "): badgeVersion: " + badgeVersion);
-        if (!badgeVersion.equals(BADGE_VERSION)) {
+        if (!BADGE_VERSION.equals(badgeVersion)) {
             return null;
         }
+        Log.d(TAG, "getUrl(" + badgeName + ")");
         String[] split = badgeName.split("-");
         String userId = split[0];
         int ix = Integer.parseInt(split[1]);
@@ -103,20 +125,20 @@ public class Badges {
         Network.get(Network.CHATTERINO_API_HOST + "/badges", new ResponseHandler(BTTVBadgeKind.Chatterino));
     }
 
-    private static class ResponseHandler implements Callback {
+    private static class ResponseHandler implements Network.Callback {
         final BTTVBadgeKind kind;
         ResponseHandler(BTTVBadgeKind kind) {
             this.kind = kind;
         }
 
         @Override
-        public void onFailure(@NonNull Call call, @NonNull IOException e) {
+        public void onFailure(@NonNull IOException e) {
             Log.e(TAG, "onFailure: ", e);
         }
 
         @Override
-        public void onResponse(@NonNull Call call, @NonNull Response response) throws IOException {
-            try (ResponseBody responseBody = response.body()) {
+        public void onResponse(@NonNull Network.Response response) throws IOException {
+            try (Network.Response responseBody = response.body()) {
                 if (!response.isSuccessful())
                     throw new IOException("Unexpected code " + response);
 

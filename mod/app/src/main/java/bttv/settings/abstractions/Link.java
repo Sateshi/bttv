@@ -12,7 +12,7 @@ public class Link {
                 ResUtil.getLocaleString(context, entry.primaryTextResource),
                 ResUtil.getLocaleString(context, entry.secondaryTextResource),
                 ResUtil.getLocaleString(context, entry.auxiliaryTextResource),
-                entry.destination,
+                entry.destination.toTwitch(),
                 true
         );
     }

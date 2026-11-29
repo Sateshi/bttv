@@ -1,0 +1,23 @@
+diff --git a/smali_classes5/a300.smali b/smali_classes5/a300.smali
+--- a/smali_classes5/a300.smali
++++ b/smali_classes5/a300.smali
+@@ -5882,6 +5882,19 @@
+     .line 21
+     if-nez v0, :cond_6
+ 
++    # BTTV
++    #  show deleted messages (setting "ShowDeletedMessagesEnabled") instead of <message deleted>
++    invoke-static {p1}, Lbttv/api/DeletedMessages;->reSpan(Landroid/text/Spanned;)Landroid/text/Spanned;
++
++    move-result-object v0
++
++    if-eqz v0, :bttv_skip
++
++    return-object v0
++
++    :bttv_skip
++    # /BTTV
++
+     .line 22
+     .line 23
+     new-instance v0, Lpgd;

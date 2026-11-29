@@ -7,7 +7,7 @@ public class StreamModel {
     throw new IllegalStateException("tv.twitch.android.models.streams.getStreamType() stub was called");
   }
 
-  public int getChannelId() {
+  public tv.twitch.android.models.Tuid getChannelId() {
     throw new IllegalStateException("tv.twitch.android.models.streams.getChannelId() stub was called");
   }
 }

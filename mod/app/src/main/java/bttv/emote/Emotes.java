@@ -62,7 +62,7 @@ public class Emotes {
         // FFZ
         boolean ffzEnabled = ResUtil.getBooleanFromSettings(Settings.FFZEmotesEnabled);
         boolean hasFFZEmotes = ffzEnabled && channelEmotesFFZ.containsKey(channelId);
-        boolean globalFFZLoaded = ffzEnabled && !globalEmotes7TV.isEmpty();
+        boolean globalFFZLoaded = ffzEnabled && !globalEmotesFFZ.isEmpty();
 
         // 7TV
         boolean stvEnabled = ResUtil.getBooleanFromSettings(Settings.SevenTVEmotesEnabled);
@@ -128,6 +128,19 @@ public class Emotes {
 
     public static Emote getEmoteById(String id) {
         return idEmoteMap.get(id);
+    }
+
+    /** global emotes, fetched at app start so the first chat messages already get them */
+    public static void preloadGlobalEmotes() {
+        if (ResUtil.getBooleanFromSettings(Settings.BTTVEmotesEnabled) && globalEmotesBTTV.isEmpty()) {
+            Network.getBTTVGlobalEmotes();
+        }
+        if (ResUtil.getBooleanFromSettings(Settings.FFZEmotesEnabled) && globalEmotesFFZ.isEmpty()) {
+            Network.getFFZGlobalEmotes();
+        }
+        if (ResUtil.getBooleanFromSettings(Settings.SevenTVEmotesEnabled) && globalEmotes7TV.isEmpty()) {
+            Network.get7TVGlobalEmotes();
+        }
     }
 
     public static void ensureChannelEmotes(Context context, int id) {

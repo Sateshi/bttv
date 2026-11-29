@@ -1,0 +1,15 @@
+diff --git a/smali_classes4/z840.smali b/smali_classes4/z840.smali
+--- a/smali_classes4/z840.smali
++++ b/smali_classes4/z840.smali
+@@ -600,6 +600,11 @@
+     .line 233
+     if-eqz v12, :cond_3
+ 
++    # BTTV
++    #  sleep timer button of the player controls (live, bottom_overlay_controls)
++    invoke-static {v12}, Lbttv/api/SleepTimer;->onInit(Landroid/view/View;)V
++    # /BTTV
++
+     .line 234
+     .line 235
+     move-object/from16 v17, v12

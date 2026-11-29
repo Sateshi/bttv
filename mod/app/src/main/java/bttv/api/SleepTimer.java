@@ -1,28 +1,23 @@
 package bttv.api;
 
-import android.content.Context;
 import android.util.Log;
 import android.view.View;
 
-import tv.twitch.android.shared.player.overlay.RxBottomPlayerControlOverlayViewDelegate;
-
 public class SleepTimer {
-    /** used for VODs */
-    public static void onInit(final Context context, final View view) {
+    /**
+     * Twitch 32.2.0: the player controls were created (root view of the
+     * bottom_player_overlay_controls layout in z840 for live, of
+     * bottom_player_control_overlay_widget in r83). Never throws.
+     *
+     * @noinspection unused
+     */
+    public static void onInit(final View controls) {
         try {
-            bttv.SleepTimer.onInit(context, view);
+            if (controls != null) {
+                bttv.SleepTimer.onInit(controls.getContext(), controls);
+            }
         } catch (Throwable e) {
             Log.e("LBTTVSleepTimer", "onInit failed: ", e);
         }
     }
-
-    /** used for live */
-    public static void onInit(final Context context, final RxBottomPlayerControlOverlayViewDelegate playerViewDelegate) {
-        try {
-            bttv.SleepTimer.onInit(context, playerViewDelegate.viewBinding.rootView);
-        } catch (Throwable e) {
-            Log.e("LBTTVSleepTimer", "onInit failed: ", e);
-        }
-    }
-
 }

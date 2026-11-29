@@ -1,0 +1,11 @@
+# Bash scripts, smali patches and Gradle files must keep LF endings,
+# even on Windows clones (core.autocrlf=true would break bash and git apply in Docker).
+* text=auto eol=lf
+
+*.bat  text eol=crlf
+*.png  binary
+*.jpg  binary
+*.webp binary
+*.jar  binary
+*.apk  binary
+*.so   binary

@@ -1,0 +1,17 @@
+diff --git a/smali_classes2/sp5.smali b/smali_classes2/sp5.smali
+--- a/smali_classes2/sp5.smali
++++ b/smali_classes2/sp5.smali
+@@ -4995,6 +4995,13 @@
+ .method public final m(Ls8o;)V
+     .locals 5
+ 
++    # BTTV
++    #  anon chat: connect as the anonymous user instead of the logged in one
++    invoke-static {p0, p1}, Lbttv/api/AnonChat;->onSetActiveUser(Lsp5;Ls8o;)Ls8o;
++
++    move-result-object p1
++    # /BTTV
++
+     .line 1
+     iget-object v0, p1, Ls8o;->a:Ljava/lang/String;
+ 

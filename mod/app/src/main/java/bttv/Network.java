@@ -11,12 +11,13 @@ import java.util.List;
 import bttv.emote.ChannelEmoteData;
 import bttv.emote.Emote;
 import bttv.emote.Emotes;
-import okhttp3.Call;
-import okhttp3.Callback;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.Response;
-import okhttp3.ResponseBody;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class Network {
 
@@ -26,13 +27,94 @@ public class Network {
     public static final String STV_API_HOST = "https://7tv.io/v3";
     public static final String CHATTERINO_API_HOST = "https://api.chatterino.com";
 
+    // Twitch >= 2x ships OkHttp obfuscated (R8), so the mod cannot call it by
+    // name any more: plain HttpURLConnection on a small thread pool instead.
+    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(4);
+
+    public interface Callback {
+        void onFailure(IOException e);
+
+        void onResponse(Response response) throws IOException;
+    }
+
+    /** The parts of okhttp3.Response the mod used. */
+    public static final class Response implements AutoCloseable {
+        public final String url;
+        public final int code;
+        private final String text;
+
+        Response(String url, int code, String text) {
+            this.url = url;
+            this.code = code;
+            this.text = text;
+        }
+
+        public boolean isSuccessful() {
+            return code >= 200 && code < 300;
+        }
+
+        public Response body() {
+            return this;
+        }
+
+        public String string() {
+            return text;
+        }
+
+        @Override
+        public void close() {
+        }
+
+        @NotNull
+        @Override
+        public String toString() {
+            return "Response{code=" + code + ", url=" + url + "}";
+        }
+    }
+
     public static void get(String url, Callback cb) {
-        OkHttpClient client = new OkHttpClient();
-        Request request = new Request.Builder()
-                .url(url)
-                .addHeader("User-Agent", "bttv-android")
-                .build();
-        client.newCall(request).enqueue(cb);
+        EXECUTOR.execute(() -> {
+            Response response;
+            try {
+                response = fetch(url);
+            } catch (IOException e) {
+                cb.onFailure(e);
+                return;
+            } catch (Throwable t) {
+                cb.onFailure(new IOException(t));
+                return;
+            }
+            try {
+                cb.onResponse(response);
+            } catch (Throwable t) {
+                Log.e("LBTTVNetwork", "callback failed for " + url, t);
+            }
+        });
+    }
+
+    private static Response fetch(String url) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.setRequestProperty("User-Agent", "bttv-android");
+            conn.setRequestProperty("Accept", "application/json");
+            int code = conn.getResponseCode();
+            InputStream in = code >= 400 ? conn.getErrorStream() : conn.getInputStream();
+            ByteArrayOutputStream buf = new ByteArrayOutputStream();
+            if (in != null) {
+                try (InputStream is = in) {
+                    byte[] chunk = new byte[16384];
+                    int n;
+                    while ((n = is.read(chunk)) != -1) {
+                        buf.write(chunk, 0, n);
+                    }
+                }
+            }
+            return new Response(url, code, new String(buf.toByteArray(), StandardCharsets.UTF_8));
+        } finally {
+            conn.disconnect();
+        }
     }
 
     private static class ResponseHandler implements Callback {
@@ -46,15 +128,14 @@ public class Network {
         }
 
         @Override
-        public final void onFailure(Call call, @NotNull IOException e) {
-            Log.e("LBTTVNetworkFail", "Call failed", e);
-            Log.e("LBTTVNetworkFail", call.toString());
+        public final void onFailure(@NotNull IOException e) {
+            Log.e("LBTTVNetworkFail", "Call failed: " + source + " ch: " + channelId, e);
         }
 
         @Override
-        public final void onResponse(@NotNull Call call, Response response) throws IOException {
-            Log.e("LBTTVNetwork", "onResponse");
-            try (ResponseBody responseBody = response.body()) {
+        public final void onResponse(Response response) throws IOException {
+            Log.d("LBTTVNetwork", "onResponse " + response);
+            try (Response responseBody = response.body()) {
                 if (!response.isSuccessful())
                     throw new IOException("Unexpected code " + response);
 

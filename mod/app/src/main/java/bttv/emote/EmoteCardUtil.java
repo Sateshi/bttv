@@ -5,89 +5,65 @@ import android.util.Log;
 import bttv.Data;
 import bttv.Res;
 import bttv.ResUtil;
-import io.reactivex.Single;
-import tv.twitch.android.core.strings.StringResource;
-import tv.twitch.android.models.emotes.EmoteCardModelResponse;
 import tv.twitch.android.models.emotes.EmoteCardModel;
+import tv.twitch.android.models.emotes.EmoteCardModelResponse;
 import tv.twitch.android.models.emotes.EmoteCardType;
 
-
+/**
+ * Emote card (the sheet shown when an emote of a chat message is tapped) for
+ * BTTV/FFZ/7TV emotes, whose ids ("BTTV-<id>") Twitch's GQL API does not know.
+ */
 public class EmoteCardUtil {
+    private static final String TAG = "LBTTVEmoteCardUtil";
 
-    public static class BTTVEmoteCardType extends EmoteCardType.GenericEmoteCardType.Global {
-        public static final BTTVEmoteCardType INSTANCE = new BTTVEmoteCardType();
-    }
-
-    // called in Ltv/twitch/android/shared/chat/api/EmoteCardApi.getEmoteCardModelResponse()
-    public static Single<EmoteCardModelResponse> getEmoteResponseOrNull(String emoteId) {
-        if (!emoteId.startsWith("BTTV-")) {
+    /**
+     * Twitch 32.2.0: start of EmoteCardPresenter.B2 (fetches the card). Returns
+     * an EmoteCardModelResponse.Success for our emotes, null to let Twitch ask GQL.
+     */
+    public static EmoteCardModelResponse getEmoteResponseOrNull(String emoteId) {
+        String id = emoteId == null ? null : EmoteUrlUtil.extractBTTVId(emoteId);
+        if (id == null) {
             return null;
         }
-        String realId = emoteId.split("BTTV-")[1];
-        Emote emote = Emotes.getEmoteById(realId);
-        if (emote == null) { // triggers error dialog
-            return null;
+        Emote emote = Emotes.getEmoteById(id);
+        if (emote == null) {
+            Log.w(TAG, "unknown emote " + emoteId);
+            return null; // Twitch shows its error state
         }
         EmoteCardModel model = new EmoteCardModel.GenericEmoteCardModel(
                 emoteId,
                 emote.code,
                 emote.getAssetType(),
-                BTTVEmoteCardType.INSTANCE
+                EmoteCardType.GenericEmoteCardType.Global.INSTANCE
         );
-        EmoteCardModelResponse resp = new EmoteCardModelResponse.Success(model);
-        return Single.just(resp);
+        return new EmoteCardModelResponse.Success(model);
     }
 
-    // called in Ltv/twitch/android/shared/chat/emotecard/EmoteCardPresenter.getEmoteTypeStringResource()
-    public static StringResource getEmoteDescriptionOrFallback(EmoteCardModel.GenericEmoteCardModel emoteCardModel, StringResource fallback) {
-        try {
-            String string = getEmoteDescription(emoteCardModel.emoteId);
-            if (string != null) {
-                return StringResource.Companion.fromString(string);
-            }
-        } catch (Throwable t) {
-            Log.e("LBTTVEmoteCardUtil", "getEmoteDescriptionOrFallback: ", t);
-        }
-        Log.w("LBTTVEmoteCardUtil", "getEmoteDescriptionOrFallback: returning fallback string");
-        return fallback;
-    }
-
-    private static String getEmoteDescription(String emoteId) {
-        try {
-            String fallback = ResUtil.getLocaleString(Data.ctx, Res.strings.bttv_emote_added_by_bttv);
-            String id = EmoteUrlUtil.extractBTTVId(emoteId);
-            if (id == null) {
-                return null;
-            }
-            Emote emote = Emotes.getEmoteById(id);
-
-            if (emote == null) {
-                Log.w("LBTTVEmoteCardUtil", "could not find emote for BTTVEmoteCardModel, emoteId: " + emoteId);
-                return fallback;
-            }
-
-            String owner = emote.owner;
-
-            if (owner == null)
-                return fallback; // can happen (and will happen for BTTV emotes)
-
-            Res.strings templateStrings;
-            switch (emote.source) {
-                case STV:
-                    templateStrings = Res.strings.bttv_emote_added_by_bttv_stv;
-                    break;
-                case FFZ:
-                    templateStrings = Res.strings.bttv_emote_added_by_bttv_ffz;
-                    break;
-                default:
-                    return fallback;
-            }
-
-            String template = ResUtil.getLocaleString(Data.ctx, templateStrings);
-            return String.format(template, owner);
-        } catch (Throwable t) {
-            Log.e("LBTTVEmoteCardUtil", "getEmoteDesc(): ", t);
+    /**
+     * Twitch 32.2.0: description under the emote name (EmoteCardPresenter.D2).
+     * Returns null for Twitch emotes.
+     */
+    public static String getEmoteDescription(String emoteId) {
+        String id = emoteId == null ? null : EmoteUrlUtil.extractBTTVId(emoteId);
+        if (id == null) {
             return null;
         }
+        String fallback = ResUtil.getLocaleString(Data.ctx, Res.strings.bttv_emote_added_by_bttv);
+        Emote emote = Emotes.getEmoteById(id);
+        if (emote == null || emote.owner == null) {
+            return fallback; // BTTV emotes have no owner
+        }
+        Res.strings template;
+        switch (emote.source) {
+            case STV:
+                template = Res.strings.bttv_emote_added_by_bttv_stv;
+                break;
+            case FFZ:
+                template = Res.strings.bttv_emote_added_by_bttv_ffz;
+                break;
+            default:
+                return fallback;
+        }
+        return String.format(ResUtil.getLocaleString(Data.ctx, template), emote.owner);
     }
 }

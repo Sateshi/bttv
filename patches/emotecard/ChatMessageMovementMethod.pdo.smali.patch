@@ -1,0 +1,26 @@
+diff --git a/smali_classes5/pdo.smali b/smali_classes5/pdo.smali
+--- a/smali_classes5/pdo.smali
++++ b/smali_classes5/pdo.smali
+@@ -335,6 +335,22 @@
+ 
+     .line 34
+     :cond_1
++    # BTTV
++    #  a tap on the left half of an emote resolves to the emote's start
++    #  offset, where the ClickableSpan of the previous part (user name...)
++    #  also ends: LinkMovementMethod would click that one. Click the span
++    #  covering exactly the touched image instead (opens the emote card).
++    invoke-static {p1, p2, p3}, Lbttv/api/EmoteCard;->onTouch(Landroid/widget/TextView;Landroid/text/Spannable;Landroid/view/MotionEvent;)Z
++
++    move-result v0
++
++    if-eqz v0, :bttv_not_handled
++
++    return v1
++
++    :bttv_not_handled
++    # /BTTV
++
+     :try_start_0
+     invoke-virtual {p3}, Landroid/view/MotionEvent;->getAction()I
+ 
