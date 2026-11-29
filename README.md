@@ -39,7 +39,7 @@ A mod of the Twitch Android Mobile<sup><a href="#no-tv">1</a></sup> App adding B
 # Install
 
 1. Skim through this [guide on how to enable third party app istallations][enable-guide]
-2. Go to the [latest release][latest-release] page and download the `.apk` file of the mod. (The 32.2.0 port does not check for updates yet.)
+2. Go to the [latest release][latest-release] page and download the `.apk` file of the mod. Later versions are offered by the app itself (it checks the releases of this fork every 2 days, or from BTTV settings → Check for updates).
    [![How to download][howtodl]][latest-release]
 3. (Optional) Prevent Twitch from opening when you interact with twitch.tv links: Long-press on the Twitch App -> "App Info" -> "Advanced" -> "Open by default" -> "Open supported links" -> "Ask every time" (might vary depending on OEM)
 
@@ -132,7 +132,7 @@ Made with ♥️ by [@FoseFx](https://github.com/FoseFx) and contributors. MIT L
 [base-version]: https://img.shields.io/badge/build%20on-v32.2.0-blueviolet?style=flat-square
 [downloads-latest]: https://img.shields.io/github/downloads/bttv-android/bttv/latest/total?color=yellow&style=flat-square
 [downloads-total]: https://img.shields.io/github/downloads/bttv-android/bttv/total?color=yellowgreen&label=downloads%20total&style=flat-square
-[latest-release]: https://github.com/bttv-android/bttv/releases/latest
+[latest-release]: https://github.com/Sateshi/bttv/releases/latest
 [crowdin]: https://crowdin.com/project/bttv-android
 [discord-badge]: https://img.shields.io/discord/856518013292249089?color=blue&label=discord&logo=discord&logoColor=white&style=flat-square
 [discord-invite]: https://discord.gg/7jgDGdXXqN

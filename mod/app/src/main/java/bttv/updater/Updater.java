@@ -119,8 +119,10 @@ public class Updater {
         JSONArray assets = json.getJSONArray("assets");
         for (int i = 0; i < assets.length(); i++) {
             JSONObject asset = assets.getJSONObject(i);
-            String mime = asset.getString("content_type");
-            if (mime.equals("application/vnd.android.package-archive")) {
+            String mime = asset.optString("content_type");
+            String name = asset.optString("name");
+            // the content type depends on the uploader: also accept a .apk name
+            if (mime.equals("application/vnd.android.package-archive") || name.toLowerCase(java.util.Locale.ROOT).endsWith(".apk")) {
                 return asset.getString("browser_download_url");
             }
         }

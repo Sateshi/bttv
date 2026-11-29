@@ -27,6 +27,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      built: ${{ steps.secrets.outputs.skip != 'true' }}
     env:
       TWITCH_BUNDLE_URL: ${{ secrets.TWITCH_BUNDLE_URL }}
     steps:
@@ -97,7 +99,8 @@ jobs:
 
   release:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    # without the build secrets the apk is built and uploaded by hand (porting/STATUS.md, release)
+    if: startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.built == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
