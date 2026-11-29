@@ -22,7 +22,7 @@ APK et code décompilé restent **hors du repo** (`.gitignore` couvre `*.apk`, `
 | 2. Version cible | **fait** : 32.2.0 (versionCode 3202006, minSdk 32, targetSdk 36) | 19.0.1 et 32.2.0 décompilées avec apktool 3.0.3 (sha256 = release officielle) dans `D:\bttv\work\decompiled\{19.0.1,32.2.0}` via `porting/tools/decompile.sh`. 8/8 et 11/11 APK vérifiés signés Twitch. |
 | 3. Cartographie | **fait pour socle, settings, emotes du chat** ; le reste se cartographie au fil de l'étape 4 | outils `smali_index.py` + `match.py` (propagation par ancres via `mapping.tsv`), détails dans `MAPPING.md` |
 | 4. Port par feature | **en cours** : socle, settings (menu BTTV), emotes du chat portés ; voir le tableau des features | |
-| 5. Ajustements fork | **en cours** : CI réécrite (`.github/workflows/ci.yml`), README/CHANGELOG/manifest (0.50.0-beta) à jour ; updater réactivé sur `Sateshi/bttv` | CI : secrets `TWITCH_BUNDLE_URL` (+ `TWITCH_BUNDLE_SHA256` optionnel), `KEYSTORE` (base64 du PKCS12), `KSPASS` ; Actions à activer sur le fork |
+| 5. Ajustements fork | **en cours** : CI réécrite (`.github/workflows/ci.yml`), README/CHANGELOG/manifest (0.50.0-beta) à jour ; updater réactivé sur `Sateshi/bttv` ; **release v0.50.0-beta publiée** le 2026-11-29 (https://github.com/Sateshi/bttv/releases/tag/v0.50.0-beta, APK construit en local avec la clé stable et envoyé avec `gh`) | CI : secrets `TWITCH_BUNDLE_URL` (+ `TWITCH_BUNDLE_SHA256` optionnel), `KEYSTORE` (base64 du PKCS12), `KSPASS` ; Actions à activer sur le fork |
 
 ## Features (étape 4)
 
@@ -132,5 +132,5 @@ Mesuré avec `python -I porting/tools/survey.py <old> <new>` :
 État au 2026-11-29 : APK à jour installé sur la tablette (`D:/bttv/work/port322/twitch.apk`). Vérifiés sur l'appareil : emotes (live et VOD), écran et section BTTV des Options du lecteur, picker, autocomplétion, carte d'emote, auto-claim, split chat, chat anonyme, minuterie de sommeil, job de l'updater. Non vérifiés : rendu des badges, messages supprimés, téléchargement d'une mise à jour, fermeture de l'app par la minuterie.
 
 1. Features restantes : décodeur webp/svg du mod (`glide/`, emotes 7TV en WebP animé), puis le reste de `porting/legacy-patches/19.0.1/` (bits, subs, watch parties, devtools).
-2. Étape 5 : activer Actions sur le fork, créer les secrets (`TWITCH_BUNDLE_URL`, `KEYSTORE`, `KSPASS`), pousser un tag `v0.50.0-beta`, publier la release brouillon (l'updater ignore brouillons et prereleases), puis tester le téléchargement/installation par l'updater.
+2. Étape 5 : release v0.50.0-beta publiée (APK local + `gh release create`), l'updater la voit (« app up-to-date »). Reste : tester le téléchargement/installation par l'updater à la prochaine release (une version plus récente que celle installée) ; pour des releases par la CI, créer les secrets `TWITCH_BUNDLE_URL`, `KEYSTORE`, `KSPASS` ; fusionner la PR port/32.2.0 → master quand tu veux.
 3. Logs : `adb logcat -G 16M` puis `adb logcat | grep LBTTV`. Ne pas accepter les « Règles du chat » d'une chaîne à la place de l'utilisateur.
