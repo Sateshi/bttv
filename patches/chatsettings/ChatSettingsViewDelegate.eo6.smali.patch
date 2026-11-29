@@ -1,0 +1,17 @@
+diff --git a/smali_classes5/eo6.smali b/smali_classes5/eo6.smali
+--- a/smali_classes5/eo6.smali
++++ b/smali_classes5/eo6.smali
+@@ -826,6 +826,13 @@
+     .line 389
+     .line 390
+     .line 391
++    # BTTV
++    #  BTTV section of the chat settings bottom sheet
++    iget-object v0, p0, Ltv/twitch/android/core/mvp/viewdelegate/BaseViewDelegate;->b:Landroid/view/View;
++
++    invoke-static {v0}, Lbttv/api/ChatSettingsSheet;->fill(Landroid/view/View;)V
++    # /BTTV
++
+     return-void
+ .end method
+ 

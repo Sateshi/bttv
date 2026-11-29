@@ -204,3 +204,9 @@ OkHttp, RxJava (`io.reactivex.Single`…), Glide, appcompat, `androidx.core.util
 
 - Contrôles du lecteur : `RxBottomPlayerControlOverlayViewDelegate` = `z840` (layout `bottom_player_overlay_controls`, racine `bottom_overlay_controls` 0x7f0b02d3, trouvée via `ti70.e(id, view)`), `BottomPlayerControlOverlayViewDelegate` = `r83` (constructeur Context + View, layout `bottom_player_control_overlay_widget`).
 - Minuterie native de Twitch : `com.twitchrn.player.TwitchSleepTimerModule` + bundle web `sleep-timer-bottom-sheet` (partie React Native), sans lien avec ces contrôles.
+
+## Réglages pendant le visionnage (32.2.0)
+
+- « Options » du lecteur (engrenage `settings_button`, « Paramètres de stream ») : layout `stream_settings_fragment`, gonflé par la fabrique `fqo` (cas 7) puis passé à `c220`.
+- Feuille « Paramètres du chat » : layout `chat_settings_bottom_sheet`, view delegate `eo6` (constructeur Context), créée par la fabrique `gx`. L'entrée n'est visible qu'avec le drapeau de debug `EnableDebugChatSettingsEntry` (`gy8.f`, `isChatSettingsEntryVisible`).
+- `BaseViewDelegate` : `a` = Context, `b` = vue racine, `m(int)` = findViewById.
