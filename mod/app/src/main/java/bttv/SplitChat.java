@@ -18,7 +18,8 @@ import tv.twitch.android.core.adapters.RecyclerAdapterItemLocator;
  * Twitch 32.2.0: called at the end of the generic onBindViewHolder of Twitch's
  * adapters (r4.m / s4.m), so it sees every list of the app. Only views whose
  * root is chat_message_container (layout chat_message_item: live chat
- * messages) are touched.
+ * messages) or chomment_root_view (chomment_list_item: VOD chat replay) are
+ * touched.
  *
  * The chat buffer drops its oldest messages, so the adapter position of a
  * message changes over time and its parity can't be used. Instead each item
@@ -33,6 +34,7 @@ public class SplitChat {
 
     private static final Map<Object, Boolean> tinted = new WeakHashMap<>();
     private static int containerId = 0;
+    private static int chommentRootId = 0;
 
     public static void onBind(Object adapter, int position, View itemView) {
         if (itemView == null) {
@@ -41,9 +43,18 @@ public class SplitChat {
         Context context = itemView.getContext();
         if (containerId == 0) {
             containerId = ResUtil.getResourceId(context, "chat_message_container", "id");
+            chommentRootId = ResUtil.getResourceId(context, "chomment_root_view", "id");
         }
-        if (containerId == 0 || itemView.getId() != containerId) {
+        int id = itemView.getId();
+        if (id == 0 || (id != containerId && id != chommentRootId)) {
             return;
+        }
+        if (id == chommentRootId) {
+            // VOD replay: Twitch always sets the root's background (x27.i), tint the text instead
+            if (!(itemView instanceof android.view.ViewGroup) || ((android.view.ViewGroup) itemView).getChildCount() == 0) {
+                return;
+            }
+            itemView = ((android.view.ViewGroup) itemView).getChildAt(0);
         }
         if (!ResUtil.getBooleanFromSettings(Settings.SplitChatEnabled)) {
             reset(itemView);
